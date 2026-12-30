@@ -1,6 +1,33 @@
 # Verification
 ## FreshRetailNet
 
+### Native Genie screenshot
+
+The [dashboard conversation](databricks-genie.jpg) uses a suggested question from the private dashboard. It is separate from the 16 additional trials. To check its ranking in DuckDB, run this query from the project root with the original training and evaluation files. Include the preceding 28 days before filtering to the evaluation week.
+
+```sql
+WITH history AS (
+    SELECT dt, product_id, stock_hour6_22_cnt AS hours_out,
+           count(*) OVER w AS prior_days,
+           avg(stock_hour6_22_cnt) OVER w AS prior_mean,
+           stddev_samp(stock_hour6_22_cnt) OVER w AS prior_sd
+    FROM read_parquet(['data/candidates/train.parquet', 'data/candidates/eval.parquet'])
+    WHERE dt >= '2024-05-29'
+    WINDOW w AS (PARTITION BY store_id, product_id ORDER BY dt
+                 ROWS BETWEEN 28 PRECEDING AND 1 PRECEDING)
+)
+SELECT product_id, count(*) AS spikes
+FROM history
+WHERE dt BETWEEN '2024-06-26' AND '2024-07-02'
+  AND prior_days >= 21
+  AND hours_out >= prior_mean + greatest(4.0, 2 * prior_sd)
+GROUP BY product_id
+ORDER BY spikes DESC, product_id
+LIMIT 5;
+```
+
+The source calculation and Genie both returned SKU 4 (820), 500 (718), 215 (573), 71 (552) and 554 (496). Each spike is a flagged store-product-day. The product dashboard ranks total daytime hours out of stock over the full release.
+
 ### Complex Genie trials
 
 The [16 additional questions](../cloud/complex_trials.py) are separate from the agent's examples, welcome prompts, application allowlist and registered 32-question benchmark. Each API call starts a new conversation. The test freezes the agent revision and checks the ETL status before, during and after the run. First responses are scored for correct source, ordered row values and shape. Review any differences in the [comparison report](genie_trials.html).

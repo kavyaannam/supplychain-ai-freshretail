@@ -48,6 +48,10 @@ The native dashboard chat relies on Databricks permissions. FastAPI applies the 
 
 ## Databricks AI/BI Genie Agent
 
+**Which five SKUs had the most stockout spikes during evaluation?** The dashboard's Genie panel ranked SKU 4 first with 820 spikes from June 26 to July 2, 2024. An [independent DuckDB calculation](docs/testing.md#native-genie-screenshot) on the source Parquet files matched all five product IDs and counts.
+
+[![Native Databricks Genie panel showing 820 spikes for SKU 4, 718 for SKU 500, 573 for SKU 215, 552 for SKU 71 and 496 for SKU 554](docs/databricks-genie.jpg)](docs/databricks-genie.jpg)
+
 **Example from the live trials** · In June 2024, which cities had the largest increase in daytime stockout rate on weekends compared with weekdays?
 
 | City | Weekend rate minus weekday rate | SQL verification |
@@ -68,7 +72,33 @@ Try **Retail Genie** in the local application for a clearly labeled mock convers
 
 **[16 complex live trials](docs/genie_trials.html)** tested new questions outside the agent's examples and registered benchmark. All 16 first responses matched the ordered SQL results. Median response time was 14.05 seconds. The slowest query took 75.44 seconds. Open the [interactive report](https://kavyaannam.github.io/supplychain-ai-freshretail/genie_trials.html) to compare the answers and SQL.
 
-![Fresh retail stockout dashboard with city drill-down](docs/fresh.png)
+## Databricks AI/BI dashboard
+
+These screenshots show the three pages of the published Databricks dashboard. Select an image to open it at full size. The live dashboard requires workspace access.
+
+**Network overview.** Across 77.6 million daytime store-product hours, the stockout rate was 19.75%. The lower charts compare each city's rate with its total stockout hours.
+
+[![Network overview with daytime stockout metrics, daily trends and city comparisons](docs/databricks-network.jpg)](docs/databricks-network.jpg)
+
+<details>
+<summary><strong>Product investigation</strong> · Compare stockout hours and rates by SKU</summary>
+
+SKU 834 recorded 468,346 daytime stockout hours over all 97 days. SKU 129 had fewer hours but a higher rate, 47.04% versus 40.72%. The Genie example above counts unusual spikes over the seven evaluation days.
+
+[![Product investigation showing all-city SKU rankings by stockout hours and affected store-days](docs/databricks-products.jpg)](docs/databricks-products.jpg)
+
+</details>
+
+<details>
+<summary><strong>ETL health &amp; forecasts</strong> · Review forecast errors and stockout alerts</summary>
+
+Across 350,000 evaluation observations, the seven-day rolling average had lower mean absolute error than the same weekday last week. The dashboard rounds the figures to 0.41 and 0.50. The charts show daily spike rates and alert counts by city.
+
+[![ETL health and forecasts page with model errors, spike detection criteria and city alert counts](docs/databricks-forecast.jpg)](docs/databricks-forecast.jpg)
+
+</details>
+
+[Dashboard definition](cloud/freshretail_operations.lvdash.json) · [ETL and quality checks](docs/operations.md) · [Separate offline viewer](docs/freshretail.md)
 
 ### Verified cloud run
 

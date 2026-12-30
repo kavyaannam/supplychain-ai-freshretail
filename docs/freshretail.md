@@ -23,6 +23,13 @@ python -m uvicorn fresh_viewer:app --host 127.0.0.1 --port 8011
 
 Open data/fresh.html locally. For the optional browser check, install Playwright 1.66.1 with Microsoft Edge present and run `python verify_fresh.py`. Browser tests refresh docs/fresh.png. The dashboard is a snapshot. Its Genie button opens the private workspace where questions run live. The link does not send local filters.
 
+<details>
+<summary>View the local offline snapshot of the original release</summary>
+
+![Local FreshRetailNet viewer showing historical stockout comparisons across cities](fresh.png)
+
+</details>
+
 ## Native Databricks AI/BI dashboard
 
 In Databricks, choose **Dashboards** and open **SupplyChain AI | Fresh retail demand and stockouts**. The dashboard is stored under the owner's **SupplyChainAI** folder. It runs on the existing Free Edition SQL warehouse with viewer credentials. Publishing did not grant new permissions or configure scheduled refresh.

@@ -29,6 +29,12 @@ dt{color:#cae4eb;font-size:15px}
 dd{font-size:clamp(24px,3vw,36px);font-weight:700;margin:0;letter-spacing:-.02em}
 section{margin:50px 0}
 img{width:100%;height:auto;display:block;border-radius:12px;border:1px solid #d6e2e5}
+figure{margin:18px 0 26px}
+figcaption{font-size:15px;line-height:1.5;color:#365366;margin:10px 4px 0}
+details{margin:12px 0;padding:15px 18px;border:1px solid #c5d3dc;border-radius:10px;background:white}
+summary{color:#006958;cursor:pointer;font-weight:700}
+details[open] figure{margin-bottom:0}
+figure a:focus-visible,summary:focus-visible{outline:3px solid #007664;outline-offset:4px}
 footer{font-size:14px;border-top:1px solid #c5d3dc}
 @media(max-width:640px){dl{grid-template-columns:1fr}dl div{display:flex;align-items:center;justify-content:space-between;gap:12px}nav{font-size:15px}section{margin:32px 0}}
 </style>
@@ -71,12 +77,36 @@ footer{font-size:14px;border-top:1px solid #c5d3dc}
 <h2>Compare stockout hours and rates</h2>
 <p>City 3 had the highest daytime stockout rate at 22.57%. City 0 had the most flagged store-product hours at 7,680,632. A rate helps compare cities of different sizes, while a count shows the total time products were unavailable across stores.</p>
 <p>The daytime rate divides flagged hours by observed store-product hours from 06:00 through 21:59. Sales are normalized. This historical snapshot cannot establish how much demand went unmet.</p>
-<a href="fresh.png"><img src="fresh.png" loading="lazy" alt="Dashboard snapshot from the original FreshRetailNet release showing stockout comparisons across cities"></a>
+<h3>Databricks AI/BI dashboard</h3>
+<p>Explore the three pages captured from the published dashboard. Select any screenshot to open it at full size.</p>
+<figure>
+<a href="databricks-network.jpg"><img src="databricks-network.jpg" width="1920" height="1080" loading="lazy" alt="Network overview with daily stockout and normalized sales trends and two city comparison charts"></a>
+<figcaption>Network overview · Across 77.6 million daytime store-product hours, 19.75% were flagged out of stock.</figcaption>
+</figure>
+<details>
+<summary>Product investigation · Compare stockout hours and rates</summary>
+<figure>
+<a href="databricks-products.jpg"><img src="databricks-products.jpg" width="1920" height="1080" loading="lazy" alt="Databricks product investigation page showing the SKU ranking, hours observed and affected store-days"></a>
+<figcaption>SKU 834 had the most daytime stockout hours across all 97 days, with 468,346. SKU 129 recorded fewer hours but a higher stockout rate, 47.04% versus 40.72%.</figcaption>
+</figure>
+</details>
+<details>
+<summary>ETL health &amp; forecasts · Review errors and stockout alerts</summary>
+<figure>
+<a href="databricks-forecast.jpg"><img src="databricks-forecast.jpg" width="1920" height="1080" loading="lazy" alt="Evaluation scores for 350,000 forecasts, daily stockout spike rate and alert counts by city"></a>
+<figcaption>The trailing seven-day average had lower mean absolute error than the same weekday last week. The dashboard rounds the two errors to 0.41 and 0.50.</figcaption>
+</figure>
+</details>
+<p><a href="https://github.com/kavyaannam/supplychain-ai-freshretail/blob/main/cloud/freshretail_operations.lvdash.json">View the dashboard definition</a> · <a href="https://github.com/kavyaannam/supplychain-ai-freshretail/blob/main/docs/operations.md">Review the quality checks</a></p>
 </section>
 <section>
 <small>04 &nbsp; / &nbsp; Databricks AI/BI Genie Agent</small>
 <h2>Ask the Retail Operations Analyst</h2>
 <p>The agent uses three Unity Catalog views, reviewed KPI definitions and parameterized SQL examples. The FastAPI application checks data quality and pipeline health, verifies the returned values against SQL and provides citations. The native dashboard chat operates separately.</p>
+<figure>
+<a href="databricks-genie.jpg"><img src="databricks-genie.jpg" width="1920" height="1080" loading="lazy" alt="Databricks Genie answering which five SKUs had the most stockout spikes during evaluation, with SKU 4 first at 820"></a>
+<figcaption>Native Genie chat · SKU 4 led with 820 spikes from June 26 to July 2, 2024. This ranking counts unusual increases during evaluation. The product page ranks total stockout hours across all 97 days. An independent DuckDB query matched all five IDs and spike counts.</figcaption>
+</figure>
 <div class="result"><small>Recorded live trial · June 2024</small>
 <p><strong>Where did daytime stockout rates rise most on weekends?</strong></p>
 <p>City 7 led with a 4.79 percentage point increase over weekdays. City 10 followed at 4.46 points and City 13 at 4.35. All three matched the reference SQL.</p></div>
