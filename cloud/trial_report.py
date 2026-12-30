@@ -132,7 +132,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#24465d}footer{font-size:1
 @media(max-width:720px){main{padding:24px 12px}.cards{grid-template-columns:1fr 1fr}.cards div{padding:12px}strong{font-size:22px}
 section>details>summary{grid-template-columns:36px 1fr 65px;gap:6px;padding:14px}.flag{grid-column:3}.lat{grid-column:2;grid-row:2}.compare{display:block}}
 @media print{nav{display:none}section>details{break-inside:avoid}}
-</style><main>"""
+</style><main>
+<nav aria-label="Project"><a href="index.html" style="color:#006958;font-weight:650">← Project overview</a> &nbsp; <a href="architecture.svg" style="color:#006958">Architecture diagram</a></nav>"""
 
 TAIL="""</main><script>
 const records=[...document.querySelectorAll('section>details')],filters=document.querySelectorAll('[data-filter]');
