@@ -1,0 +1,77 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SupplyChain AI · Fresh retail</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f6;color:#132d3b;font:15px/1.48 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#102c3c;color:white;padding:17px 5%;display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+header b{font-size:21px}header span{color:#81dec2}header a{margin-left:auto;background:#afeed5;padding:9px 15px;border-radius:8px;color:#0d3834;font-weight:600;text-decoration:none}
+main{max-width:1390px;margin:auto;padding:32px 4%}h1{font-size:clamp(26px,3vw,40px);letter-spacing:-1.3px;line-height:1.15;margin:5px 0 10px}
+h2{font-size:18px;margin:0 0 6px}p,small,footer{color:#536978;margin:0;font-size:14px}
+select,button{background:white;color:inherit;border:1px solid #cddade;border-radius:7px;font:inherit;cursor:pointer;padding:8px}
+.flex{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr));margin:22px 0}
+section,details{padding:20px 22px;background:white;border:1px solid #dbe5e6;border-radius:14px;min-width:0;overflow:auto}
+strong{display:block;font-size:clamp(24px,2.4vw,33px);letter-spacing:-.8px;margin:5px 0}section:first-child strong{color:#b5542b}
+.panels{display:grid;gap:16px;grid-template-columns:1.5fr 1fr}svg{width:100%;display:block;margin-top:18px}text{font:13px Arial;fill:#526976}
+table{font-size:14px;border-collapse:collapse;width:100%;margin:10px 0}td,th{padding:8px;text-align:right;border-bottom:1px solid #edf1f2}td:first-child,th:first-child{text-align:left}
+td button{padding:2px 7px;border:0;color:#006b65;font-weight:600}button:hover{background:#e3f6ee}
+aside{padding:14px;background:#eaf6f2;color:#12554c;margin-top:16px;border-radius:8px}summary{cursor:pointer;font-weight:600}details,footer{margin-top:17px}
+a{color:#006963}label{font-size:13px}label select{display:block;margin-top:3px}
+@media(max-width:900px){.panels{grid-template-columns:1fr}header{gap:12px}header a{margin:0}main{padding:20px 3%}}
+</style>
+<header><b><span>◈</span> SupplyChain <span>AI</span></b> Fresh retail &nbsp; / &nbsp; Verified snapshot <a id="genie" target="_blank" rel="noopener">Ask Databricks Genie ↗</a></header>
+<main>
+<div class="flex"><div><h1>Demand &amp; stockouts</h1><p id="coverage"></p></div>
+<div class="flex"><label>Market<select id="city"><option value="">All cities</option></select></label>
+<label>Period<select id="split"><option value="">All dates</option><option value="train">Training</option><option value="eval">Evaluation</option></select></label></div></div>
+<div id="metrics" class="grid"></div>
+<div class="panels"><section>
+<div class="flex"><h2>Daily trend</h2><select id="measure" aria-label="Trend measure"><option value="rate">Daytime stockout rate</option><option value="sales">Normalized sales</option></select></div>
+<p>Each observation represents one product in one store for one hour.</p>
+<svg viewBox="0 0 660 245" id="chart" role="img" aria-label="Daily time series"></svg>
+<aside id="insight"></aside></section>
+<section><div class="flex"><h2>City comparison</h2><select aria-label="City ranking" id="rank"><option value="rate">By rate</option><option value="out">By hours</option></select></div>
+<p>Top six across the selected period. Select a city to drill down.</p>
+<div id="cities"></div><button id="reset">Show all cities</button></section></div>
+<details><summary>ETL evidence &amp; Genie checks</summary><p id="pipeline"></p><div id="checks"></div><p>Genie opens in your Databricks workspace. Page filters stay local. The two recorded questions test numerical agreement only.</p></details>
+<details><summary>Daily evidence for current filters</summary><div id="daily"></div></details>
+<footer>Derived from <a href="https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K">Dingdong-Inc · FreshRetailNet-50K</a>, Wang et al. (2025), via <a href="https://www.kaggle.com/datasets/phmnguynph/freshretailnet-50k">Kaggle</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Aggregated hourly arrays by city and date. Observed sales may understate demand during stockouts.</footer>
+</main>
+<script>
+const data=__DATA__, $=x=>document.getElementById(x),fmt=(x,n=0)=>x.toLocaleString('en-US',{maximumFractionDigits:n}), pct=x=>x.toFixed(2)+'%'
+$('genie').href=data.url
+const rows=data.rows.map(([split,date,city,obs,sales,full,hours,out])=>({split,date,city,obs:+obs,sales:+sales,hours:+hours,out:+out}))
+for(const city of [...new Set(rows.map(r=>r.city))])$('city').add(new Option('City '+city,city))
+function group(a,key){
+ let map=new Map()
+ for(let r of a){
+  const k=r[key]||'all', v=map.get(k)||{k,obs:0,sales:0,hours:0,out:0}
+  for(let x of ['obs','sales','hours','out'])v[x]+=r[x]
+  v.rate=100*v.out/v.hours;map.set(k,v)
+ }
+ return [...map.values()]
+}
+const table=(columns,a)=>'<table><thead><tr>'+columns.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+a.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+function draw(){
+ let all=rows.filter(r=>!$('split').value||r.split===$('split').value)
+ let a=all.filter(r=>!$('city').value||r.city===$('city').value)
+ let days=group(a,'date'),t=group(a,'total')[0],key=$('measure').value,rank=$('rank').value
+ $('coverage').textContent=days[0].k+'  –  '+days.at(-1).k+'   ·   '+days.length+' days   ·   '+fmt(t.obs)+' hourly observations'
+ $('metrics').innerHTML=[['Daytime stockout rate',pct(t.rate),'06:00 to 22:00, end exclusive'],['Daytime stockout hours',fmt(t.out),'Across store-product pairs'],['Daytime hours observed',fmt(t.hours),'Denominator for the rate'],['Normalized sales',fmt(t.sales,2),'All hours · normalized quantity']].map(([title,v,label])=>'<section><small>'+title+'</small><strong>'+v+'</strong><p>'+label+'</p></section>').join('')
+ let values=days.map(d=>d[key]),max=Math.max(...values,1)*1.05,min=Math.min(...values)*.9
+ const x=i=>70+i*540/(days.length-1), y=v=>202-180*(v-min)/(max-min), label=v=>key==='rate'?pct(v):fmt(v)
+ let points=values.map((v,i)=>x(i)+','+y(v)).join(' ')
+ $('chart').innerHTML=[0,.25,.5,.75,1].map(k=>{let v=min+k*(max-min),h=y(v);return '<path d="M70 '+h+' H610" stroke="#e1eaea"/><text x="63" y="'+(h+4)+'" text-anchor="end">'+label(v)+'</text>'}).join('')+
+ '<polygon points="70,202 '+points+' 610,202" fill="#e0f4ed"/><polyline points="'+points+'" fill="none" stroke="#047769" stroke-width="2.5"/>'+
+ days.map((d,i)=>'<circle cx="'+x(i)+'" cy="'+y(d[key])+'" r="3" fill="#047769"><title>'+d.k+' · '+label(d[key])+'</title></circle>').join('')+
+ [0,.25,.5,.75,1].map(f=>{let i=Math.round(f*(days.length-1));return '<text x="'+x(i)+'" y="228" text-anchor="middle">'+days[i].k.slice(5)+'</text>'}).join('')
+ let high=days[values.indexOf(Math.max(...values))]
+ $('insight').textContent='Peak '+(key==='rate'?'daytime stockout rate':'normalized sales')+' reached '+(key==='rate'?pct(high.rate):fmt(high.sales,2))+' on '+high.k+'. '+(key==='rate'?'Check replenishment timing before attributing a cause.':'Compare stock availability before interpreting demand.')
+ $('cities').innerHTML=table(['City ID','Out hours','Rate'],group(all,'city').sort((a,b)=>b[rank]-a[rank]).slice(0,6).map(r=>['<button data-id="'+r.k+'">City '+r.k+' ↗</button>',fmt(r.out),pct(r.rate)]))
+ $('daily').innerHTML=table(['Date','Normalized sales','Out hours','Daytime hours','Rate'],days.map(r=>[r.k,fmt(r.sales,2),fmt(r.out),fmt(r.hours),pct(r.rate)]))
+}
+$('pipeline').textContent='Databricks Free Edition · '+data.seconds+' s notebook runtime · '+fmt(data.source.train+data.source.eval)+' source rows · '+data.quarantine+' quarantined · '+fmt(data.snowflake.rows)+' city-day rows verified in Snowflake.'
+$('checks').innerHTML=table(['Genie question','SQL match','Seconds'],data.genie.checks.map(c=>[c.prompt.replaceAll('<','&lt;'),c.passed?'Pass':'Fail',c.seconds]))
+for(let id of ['city','split','measure','rank'])$(id).onchange=draw
+$('cities').onclick=e=>{if(e.target.dataset.id){$('city').value=e.target.dataset.id;draw()}}
+$('reset').onclick=()=>{$('city').value='';draw()}
+draw()
+</script></html>

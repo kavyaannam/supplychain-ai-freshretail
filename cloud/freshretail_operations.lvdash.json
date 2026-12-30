@@ -1,0 +1,1745 @@
+{
+  "datasets": [
+    {
+      "name": "cities",
+      "displayName": "City by day",
+      "queryLines": [
+        "SELECT business_date, concat('City ',city_id) AS market,\n",
+        "  CASE WHEN split='train' THEN 'Training' WHEN split='eval' THEN 'Evaluation' ELSE 'Live' END AS period,\n",
+        "  observed_hours, daytime_hours, daytime_stockouts, normalized_sales\n",
+        "FROM workspace.freshretail_v2.gold_city_day"
+      ]
+    },
+    {
+      "name": "products",
+      "displayName": "Products by city and split",
+      "queryLines": [
+        "SELECT concat('City ',city_id) AS market,\n",
+        "  CASE WHEN split='train' THEN 'Training' WHEN split='eval' THEN 'Evaluation' ELSE 'Live' END AS period,\n",
+        "  concat('SKU ',product_id) AS sku,\n",
+        "  count(*) AS product_days, count(*) * 16 AS daytime_hours,\n",
+        "  sum(out_hours) AS daytime_stockouts,\n",
+        "  sum(cast(observed_sales AS DECIMAL(14,6))) AS normalized_sales,\n",
+        "  sum(CASE WHEN out_hours>0 THEN 1 ELSE 0 END) AS affected_days\n",
+        "FROM workspace.freshretail_v2.gold_features\n",
+        "GROUP BY city_id, split, product_id"
+      ]
+    },
+    {
+      "name": "forecast",
+      "displayName": "Evaluation scores",
+      "queryLines": [
+        "SELECT scored, seasonal_mae, seasonal_wape, rolling_mae\n",
+        "FROM workspace.freshretail_v2.forecast_scorecard WHERE split='eval'"
+      ]
+    },
+    {
+      "name": "spikes",
+      "displayName": "Anomaly exposure",
+      "queryLines": [
+        "SELECT business_date, concat('City ',city_id) AS market,\n",
+        "    split, count(*) AS scored, count_if(stockout_spike) AS spikes,\n",
+        "    sum(out_hours) AS out_hours, sum(observed_sales) AS normalized_sales\n",
+        "FROM workspace.freshretail_v2.gold_features\n",
+        "WHERE stockout_spike IS NOT NULL\n",
+        "GROUP BY business_date,city_id,split"
+      ]
+    },
+    {
+      "name": "runs",
+      "displayName": "Lakeflow events",
+      "queryLines": [
+        "SELECT recorded_at, status, batch_id, elapsed_s, daily_rows, rejected,\n",
+        "    spikes, last_business_date, failure, run_id\n",
+        "FROM workspace.freshretail_v2.quality_monitor"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "overview",
+      "displayName": "Network overview",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "network_intro",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Stock availability across cities\n",
+                "\n",
+                "Daytime covers 06:00–21:59. Each hour represents one product at one store."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "cities_filter_business_date",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cities",
+                  "fields": [
+                    {
+                      "name": "business_date",
+                      "expression": "`business_date`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-date-range-picker",
+              "frame": {
+                "showTitle": true,
+                "title": "Date range"
+              },
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "business_date",
+                    "displayName": "Date range",
+                    "queryName": "main_query"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "cities_filter_market",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cities",
+                  "fields": [
+                    {
+                      "name": "market",
+                      "expression": "`market`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "frame": {
+                "showTitle": true,
+                "title": "City"
+              },
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "market",
+                    "displayName": "City",
+                    "queryName": "main_query"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 2,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "cities_filter_period",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cities",
+                  "fields": [
+                    {
+                      "name": "period",
+                      "expression": "`period`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "frame": {
+                "showTitle": true,
+                "title": "Data split"
+              },
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "period",
+                    "displayName": "Data split",
+                    "queryName": "main_query"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 2,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "cities_rate",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cities",
+                  "fields": [
+                    {
+                      "name": "rate",
+                      "expression": "SUM(`daytime_stockouts`) / SUM(`daytime_hours`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "showTitle": true,
+                "title": "Daytime stockout rate"
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "rate",
+                  "displayName": "Daytime stockout rate",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  },
+                  "style": {
+                    "foreground": "#BB4F28"
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 4,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "cities_out",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cities",
+                  "fields": [
+                    {
+                      "name": "out",
+                      "expression": "SUM(`daytime_stockouts`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "showTitle": true,
+                "title": "Daytime stockout hours"
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "out",
+                  "displayName": "Daytime stockout hours",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  },
+                  "style": {
+                    "foreground": "#193F58"
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 4,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "cities_exposure",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cities",
+                  "fields": [
+                    {
+                      "name": "exposure",
+                      "expression": "SUM(`daytime_hours`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "showTitle": true,
+                "title": "Daytime hours observed"
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "exposure",
+                  "displayName": "Daytime hours observed",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  },
+                  "style": {
+                    "foreground": "#193F58"
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 4,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "cities_sales",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cities",
+                  "fields": [
+                    {
+                      "name": "sales",
+                      "expression": "SUM(`normalized_sales`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "showTitle": true,
+                "title": "Normalized sales · 24h"
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "sales",
+                  "displayName": "Normalized sales · 24h",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  },
+                  "style": {
+                    "foreground": "#00796B"
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 4,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "cities_daily_rate",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cities",
+                  "fields": [
+                    {
+                      "name": "business_date",
+                      "expression": "`business_date`"
+                    },
+                    {
+                      "name": "metric",
+                      "expression": "100.0 * SUM(`daytime_stockouts`) / SUM(`daytime_hours`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "frame": {
+                "showTitle": true,
+                "title": "Daily stockout rate (%)"
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "business_date",
+                  "displayName": "Date",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "metric",
+                  "displayName": "Stockout %",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 7,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "cities_daily_sales",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cities",
+                  "fields": [
+                    {
+                      "name": "business_date",
+                      "expression": "`business_date`"
+                    },
+                    {
+                      "name": "metric",
+                      "expression": "SUM(`normalized_sales`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "frame": {
+                "showTitle": true,
+                "title": "Daily normalized sales"
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "business_date",
+                  "displayName": "Date",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "metric",
+                  "displayName": "Sales",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 7,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "cities_city_rate",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cities",
+                  "fields": [
+                    {
+                      "name": "market",
+                      "expression": "`market`"
+                    },
+                    {
+                      "name": "metric",
+                      "expression": "100.0 * SUM(`daytime_stockouts`) / SUM(`daytime_hours`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "frame": {
+                "showTitle": true,
+                "title": "Where is the stockout rate highest?"
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "market",
+                  "displayName": "City",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "value"
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "metric",
+                  "displayName": "Stockout %",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 13,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "cities_city_hours",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cities",
+                  "fields": [
+                    {
+                      "name": "market",
+                      "expression": "`market`"
+                    },
+                    {
+                      "name": "metric",
+                      "expression": "SUM(`daytime_stockouts`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "frame": {
+                "showTitle": true,
+                "title": "Where are the most hours lost to stockouts?"
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "market",
+                  "displayName": "City",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "value"
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "metric",
+                  "displayName": "Stockout hours",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 13,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "cities_rank_pct",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cities",
+                  "fields": [
+                    {
+                      "name": "market",
+                      "expression": "`market`"
+                    },
+                    {
+                      "name": "pct",
+                      "expression": "ROUND(100.0 * SUM(`daytime_stockouts`) / SUM(`daytime_hours`), 2)"
+                    },
+                    {
+                      "name": "out_hours",
+                      "expression": "SUM(`daytime_stockouts`)"
+                    },
+                    {
+                      "name": "hours",
+                      "expression": "SUM(`daytime_hours`)"
+                    },
+                    {
+                      "name": "sales_total",
+                      "expression": "ROUND(SUM(`normalized_sales`), 2)"
+                    }
+                  ],
+                  "disaggregated": false,
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "ROUND(100.0 * SUM(`daytime_stockouts`) / SUM(`daytime_hours`), 2)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "frame": {
+                "showTitle": true,
+                "title": "City performance · ranked by weighted stockout rate"
+              },
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "market",
+                    "displayName": "City"
+                  },
+                  {
+                    "fieldName": "pct",
+                    "displayName": "Stockout %"
+                  },
+                  {
+                    "fieldName": "out_hours",
+                    "displayName": "Stockout hours"
+                  },
+                  {
+                    "fieldName": "hours",
+                    "displayName": "Daytime hours"
+                  },
+                  {
+                    "fieldName": "sales_total",
+                    "displayName": "Normalized sales"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 19,
+            "width": 12,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "network_source",
+            "multilineTextboxSpec": {
+              "lines": [
+                "**Reading the numbers** · Divide total daytime stockouts by total daytime hours. Sales are normalized quantities and can understate demand.\n",
+                "\n",
+                "Dingdong-Inc · FreshRetailNet-50K · CC BY 4.0 · Derived from paired hourly sales and availability readings."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 26,
+            "width": 12,
+            "height": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "investigate",
+      "displayName": "Product investigation",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "product_intro",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Product investigation\n",
+                "\n",
+                "Choose a city or product. Compare hours out of stock with the share of observed hours affected. Filters apply to this page only."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "products_filter_market",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "products",
+                  "fields": [
+                    {
+                      "name": "market",
+                      "expression": "`market`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "frame": {
+                "showTitle": true,
+                "title": "City"
+              },
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "market",
+                    "displayName": "City",
+                    "queryName": "main_query"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "products_filter_sku",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "products",
+                  "fields": [
+                    {
+                      "name": "sku",
+                      "expression": "`sku`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "frame": {
+                "showTitle": true,
+                "title": "Product"
+              },
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "sku",
+                    "displayName": "Product",
+                    "queryName": "main_query"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 2,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "products_filter_period",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "products",
+                  "fields": [
+                    {
+                      "name": "period",
+                      "expression": "`period`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "frame": {
+                "showTitle": true,
+                "title": "Data split"
+              },
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "period",
+                    "displayName": "Data split",
+                    "queryName": "main_query"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 2,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "products_rate",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "products",
+                  "fields": [
+                    {
+                      "name": "rate",
+                      "expression": "SUM(`daytime_stockouts`) / SUM(`daytime_hours`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "showTitle": true,
+                "title": "Daytime stockout rate"
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "rate",
+                  "displayName": "Daytime stockout rate",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  },
+                  "style": {
+                    "foreground": "#BB4F28"
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 4,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "products_out",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "products",
+                  "fields": [
+                    {
+                      "name": "out",
+                      "expression": "SUM(`daytime_stockouts`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "showTitle": true,
+                "title": "Daytime stockout hours"
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "out",
+                  "displayName": "Daytime stockout hours",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  },
+                  "style": {
+                    "foreground": "#193F58"
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 4,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "products_exposure",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "products",
+                  "fields": [
+                    {
+                      "name": "exposure",
+                      "expression": "SUM(`daytime_hours`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "showTitle": true,
+                "title": "Daytime hours observed"
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "exposure",
+                  "displayName": "Daytime hours observed",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  },
+                  "style": {
+                    "foreground": "#193F58"
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 4,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "products_sales",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "products",
+                  "fields": [
+                    {
+                      "name": "sales",
+                      "expression": "SUM(`normalized_sales`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "showTitle": true,
+                "title": "Normalized sales · 24h"
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "sales",
+                  "displayName": "Normalized sales · 24h",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  },
+                  "style": {
+                    "foreground": "#00796B"
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 4,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "products_rank_out_hours",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "products",
+                  "fields": [
+                    {
+                      "name": "sku",
+                      "expression": "`sku`"
+                    },
+                    {
+                      "name": "pct",
+                      "expression": "ROUND(100.0 * SUM(`daytime_stockouts`) / SUM(`daytime_hours`), 2)"
+                    },
+                    {
+                      "name": "out_hours",
+                      "expression": "SUM(`daytime_stockouts`)"
+                    },
+                    {
+                      "name": "hours",
+                      "expression": "SUM(`daytime_hours`)"
+                    },
+                    {
+                      "name": "sales_total",
+                      "expression": "ROUND(SUM(`normalized_sales`), 2)"
+                    },
+                    {
+                      "name": "affected",
+                      "expression": "SUM(`affected_days`)"
+                    }
+                  ],
+                  "disaggregated": false,
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "SUM(`daytime_stockouts`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "frame": {
+                "showTitle": true,
+                "title": "Products ranked by stockout hours · select a product to investigate"
+              },
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "sku",
+                    "displayName": "Product"
+                  },
+                  {
+                    "fieldName": "pct",
+                    "displayName": "Stockout %"
+                  },
+                  {
+                    "fieldName": "out_hours",
+                    "displayName": "Stockout hours"
+                  },
+                  {
+                    "fieldName": "hours",
+                    "displayName": "Daytime hours"
+                  },
+                  {
+                    "fieldName": "sales_total",
+                    "displayName": "Normalized sales"
+                  },
+                  {
+                    "fieldName": "affected",
+                    "displayName": "Affected store-days"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 7,
+            "width": 12,
+            "height": 9
+          }
+        },
+        {
+          "widget": {
+            "name": "products_rank_pct",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "products",
+                  "fields": [
+                    {
+                      "name": "market",
+                      "expression": "`market`"
+                    },
+                    {
+                      "name": "pct",
+                      "expression": "ROUND(100.0 * SUM(`daytime_stockouts`) / SUM(`daytime_hours`), 2)"
+                    },
+                    {
+                      "name": "out_hours",
+                      "expression": "SUM(`daytime_stockouts`)"
+                    },
+                    {
+                      "name": "hours",
+                      "expression": "SUM(`daytime_hours`)"
+                    },
+                    {
+                      "name": "sales_total",
+                      "expression": "ROUND(SUM(`normalized_sales`), 2)"
+                    },
+                    {
+                      "name": "affected",
+                      "expression": "SUM(`affected_days`)"
+                    }
+                  ],
+                  "disaggregated": false,
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "ROUND(100.0 * SUM(`daytime_stockouts`) / SUM(`daytime_hours`), 2)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "frame": {
+                "showTitle": true,
+                "title": "City breakdown for selected products"
+              },
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "market",
+                    "displayName": "City"
+                  },
+                  {
+                    "fieldName": "pct",
+                    "displayName": "Stockout %"
+                  },
+                  {
+                    "fieldName": "out_hours",
+                    "displayName": "Stockout hours"
+                  },
+                  {
+                    "fieldName": "hours",
+                    "displayName": "Daytime hours"
+                  },
+                  {
+                    "fieldName": "sales_total",
+                    "displayName": "Normalized sales"
+                  },
+                  {
+                    "fieldName": "affected",
+                    "displayName": "Affected store-days"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 16,
+            "width": 12,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "product_source",
+            "multilineTextboxSpec": {
+              "lines": [
+                "**Interpretation** · An affected store-day has at least one daytime stockout for one SKU. Small samples can produce extreme rates. Review exposure before acting.\n",
+                "\n",
+                "Dingdong-Inc · FreshRetailNet-50K · CC BY 4.0 · Derived from paired hourly sales and availability readings."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 23,
+            "width": 12,
+            "height": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "operations",
+      "displayName": "ETL health & forecasts",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "ops_intro",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Forecast checks and stockout alerts\n",
+                "\n",
+                "Evaluation covers 26 June–2 July 2024. Forecasts predict normalized sales. Seven-day lag and trailing average use prior days only."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "forecast_scored",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "forecast",
+                  "fields": [
+                    {
+                      "name": "scored",
+                      "expression": "MAX(`scored`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "showTitle": true,
+                "title": "Scored observations"
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "scored",
+                  "displayName": "Scored observations",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 3
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "forecast_seasonal_mae",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "forecast",
+                  "fields": [
+                    {
+                      "name": "seasonal_mae",
+                      "expression": "MAX(`seasonal_mae`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "showTitle": true,
+                "title": "Same weekday · MAE"
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "seasonal_mae",
+                  "displayName": "Same weekday · MAE",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 3
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "forecast_rolling_mae",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "forecast",
+                  "fields": [
+                    {
+                      "name": "rolling_mae",
+                      "expression": "MAX(`rolling_mae`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "showTitle": true,
+                "title": "Trailing 7 days · MAE"
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "rolling_mae",
+                  "displayName": "Trailing 7 days · MAE",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 3
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "forecast_seasonal_wape",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "forecast",
+                  "fields": [
+                    {
+                      "name": "seasonal_wape",
+                      "expression": "MAX(`seasonal_wape`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "showTitle": true,
+                "title": "Same weekday · WAPE"
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "seasonal_wape",
+                  "displayName": "Same weekday · WAPE",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 3
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "ops_explanation",
+            "multilineTextboxSpec": {
+              "lines": [
+                "**Stockout spikes** · At least 21 days of prior history are required. A flag needs a rise of at least four hours and two standard deviations above the prior 28-day average. Review before acting."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "spikes_business_date",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "spikes",
+                  "fields": [
+                    {
+                      "name": "business_date",
+                      "expression": "`business_date`"
+                    },
+                    {
+                      "name": "metric",
+                      "expression": "100.0*SUM(`spikes`)/SUM(`scored`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "frame": {
+                "showTitle": true,
+                "title": "Daily spike rate (%)"
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "business_date",
+                  "displayName": "Date",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "metric",
+                  "displayName": "Flagged %",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 7,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "spikes_market",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "spikes",
+                  "fields": [
+                    {
+                      "name": "market",
+                      "expression": "`market`"
+                    },
+                    {
+                      "name": "metric",
+                      "expression": "SUM(`spikes`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "frame": {
+                "showTitle": true,
+                "title": "Alert counts by city"
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "market",
+                  "displayName": "City",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "value"
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "metric",
+                  "displayName": "Flags",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 7,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "runs_history",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "runs",
+                  "fields": [
+                    {
+                      "name": "recorded_at",
+                      "expression": "`recorded_at`"
+                    },
+                    {
+                      "name": "status",
+                      "expression": "`status`"
+                    },
+                    {
+                      "name": "batch_id",
+                      "expression": "`batch_id`"
+                    },
+                    {
+                      "name": "elapsed_s",
+                      "expression": "`elapsed_s`"
+                    },
+                    {
+                      "name": "daily_rows",
+                      "expression": "`daily_rows`"
+                    },
+                    {
+                      "name": "rejected",
+                      "expression": "`rejected`"
+                    },
+                    {
+                      "name": "spikes",
+                      "expression": "`spikes`"
+                    },
+                    {
+                      "name": "last_business_date",
+                      "expression": "`last_business_date`"
+                    },
+                    {
+                      "name": "failure",
+                      "expression": "`failure`"
+                    },
+                    {
+                      "name": "run_id",
+                      "expression": "`run_id`"
+                    }
+                  ],
+                  "disaggregated": false,
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "`recorded_at`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "frame": {
+                "showTitle": true,
+                "title": "Lakeflow · quality events, newest first"
+              },
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "recorded_at",
+                    "displayName": "Event time"
+                  },
+                  {
+                    "fieldName": "status",
+                    "displayName": "State"
+                  },
+                  {
+                    "fieldName": "batch_id",
+                    "displayName": "Revision"
+                  },
+                  {
+                    "fieldName": "elapsed_s",
+                    "displayName": "Seconds"
+                  },
+                  {
+                    "fieldName": "daily_rows",
+                    "displayName": "Daily rows"
+                  },
+                  {
+                    "fieldName": "rejected",
+                    "displayName": "Rejected"
+                  },
+                  {
+                    "fieldName": "spikes",
+                    "displayName": "Spikes"
+                  },
+                  {
+                    "fieldName": "last_business_date",
+                    "displayName": "Latest date"
+                  },
+                  {
+                    "fieldName": "failure",
+                    "displayName": "Failure"
+                  },
+                  {
+                    "fieldName": "run_id",
+                    "displayName": "Run ID"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 13,
+            "width": 12,
+            "height": 7
+          }
+        }
+      ]
+    }
+  ]
+}

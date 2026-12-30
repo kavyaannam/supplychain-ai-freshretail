@@ -1,0 +1,2 @@
+databricks-sdk==0.180.0
+snowflake-connector-python==5.4.0

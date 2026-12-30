@@ -1,0 +1,87 @@
+# SupplyChain AI | Fresh retail demand and stockouts
+**Kavya Annam** · PySpark · Delta Lake · Unity Catalog · Snowflake · Databricks Genie
+
+Where should replenishment teams investigate first? This project compares stockout rates and hours across 18 cities. It processes 4.85 million daily observations, reconciles 1,746 city-day totals in Snowflake and checks conversational answers against SQL.
+
+[Portfolio report](https://kavyaannam.github.io/supplychain-ai-freshretail/) · [16 Genie trials with SQL](https://kavyaannam.github.io/supplychain-ai-freshretail/genie_trials.html)
+
+## Architecture
+
+[![FreshRetailNet through Bronze, Silver and Gold to the dashboard, Genie Agent, FastAPI and Snowflake](docs/architecture.svg)](docs/architecture.svg)
+
+[Architecture guide](docs/architecture.md) · [Data model](docs/model.md) · [Weekly ETL](docs/operations.md) · [Testing strategy](docs/testing.md)
+
+## Conversational analytics
+
+**[Retail Operations Analyst](docs/genie.md)** connects Databricks AI/BI Genie to three documented Unity Catalog views. The native evaluation graded 32 of 32 curated questions correct. All generated and reference queries executed successfully. Four verified application turns had a median elapsed time of 12.97 seconds. See [benchmark SQL and agent configuration](cloud/retail_genie.json) and [measured results](docs/genie_results.json).
+
+Try **Retail Genie** in the local application for a clearly labeled mock conversation. The private dashboard's Genie panel uses live Delta data. The FastAPI path checks pipeline health, enforces a question list, verifies answer values and cites reviewed KPI definitions.
+
+**[16 complex live trials](docs/genie_trials.html)** tested new questions outside the agent's examples and registered benchmark. All 16 first responses matched the ordered SQL results. Median response time was 14.05 seconds. The slowest query took 75.44 seconds. Open the [interactive report](https://kavyaannam.github.io/supplychain-ai-freshretail/genie_trials.html) to compare the answers and SQL.
+
+![Fresh retail stockout dashboard with city drill-down](docs/fresh.png)
+
+### Verified cloud run
+
+| Stage | Measured result |
+|---|---|
+| Extract | 4,850,000 unique store-product-days across 97 dates |
+| Transform | 116,400,000 paired hourly observations in Delta, 87.591 seconds inside the notebook |
+| Load | 1,746 city-day rows matched across the original files, Delta and a Snowflake secure view |
+| Investigate | The city-only agent matched three SQL checks. The separate Retail Operations Analyst handles store, SKU, city and forecast questions |
+| Recovery | Recovered all 4,850,000 distinct keys and matched 1,746 city-days after a forced interruption. The isolated retry took 113.834 seconds |
+| Databricks AI/BI | Published three pages covering network trends, products, and ETL health with forecasts |
+| Forecast evaluation | 350,000 one-day predictions. Seven-day mean absolute error was 0.4129 vs 0.4991 for the same weekday last week |
+| Stockout review | 256,308 store-product-days met the spike rule. An independent calculation from Parquet agreed |
+
+**19.75%** of observed daytime store-product hours were out of stock. City 3 had the highest daytime stockout rate at 22.57%. City 0 had the largest count at 7,680,632. Observed sales are normalized. Stockout flags alone cannot quantify lost sales.
+
+[Incremental ETL and monitoring](docs/operations.md) · [Original cloud run](docs/freshretail.md) · [Databricks AI/BI definition](cloud/freshretail_operations.lvdash.json) · [Spark transformations](cloud/operations.py) · [Snowflake loader](cloud/load_fresh.py) · [Genie validation](cloud/genie.py)
+
+Source: Dingdong-Inc, Wang et al. (2025), [FreshRetailNet-50K](https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K) via [Kaggle](https://www.kaggle.com/datasets/phmnguynph/freshretailnet-50k), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Hourly arrays were aligned, expanded and aggregated.
+
+## Separate synthetic reverse logistics demo
+
+This local FastAPI and LangGraph application uses six original fixture records to demonstrate SQL guardrails, citations, review history and 56 regression cases. Its results are independent of the cloud metrics. The returns and routing examples cannot be inferred from FreshRetailNet.
+
+![Control tower with synthetic product and route comparisons](docs/tower.png)
+
+### Local fixture verification
+
+| Local Windows run | Result |
+|---|---|
+| Synthetic ingestion | 6 records, 4 accepted, 2 quarantined |
+| Automated checks | See [testing](docs/testing.md) for local workflows and [cloud checks](docs/operations.md) for Delta validation |
+| Regression | 56/56 after retrieval tuning, originally 50/56 |
+| Graph latency | 13.967 ms p95 in the recorded fixture run |
+| Model calls | None. Routing, text rendering and retrieval run locally |
+
+[Benchmark report](docs/evaluation.md) · [Test coverage](docs/testing.md) · [Release runbook](docs/deployment.md)
+
+### Run from the repository root
+
+Use Python 3.12. On this prepared Windows workspace, run `./run.ps1` or use the last two commands below in the activated environment.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python pipeline.py fixtures/demo.csv data/control.db
+python -m uvicorn app:app --host 127.0.0.1 --port 8000
+```
+
+On Linux use `source .venv/bin/activate`. Visit [the control tower](http://127.0.0.1:8000) and [OpenAPI](http://127.0.0.1:8000/docs). Filter product 21 and investigate. Compare returned units with sales, inspect the cited procedure and reject the proposed review. Ask "How did demand change for product 22?" Try a supplier question to see the fallback. Keep private information out of local history.
+
+![Review of evidence and investigation steps](docs/copilot.png)
+
+### Local application and repository guide
+
+- [Architecture](docs/architecture.md) and [data model](docs/model.md) cover pipeline.py, profile_sample.py and the cloud directory.
+- [Specialists and controls](docs/agents.md) cover agents.py, retrieval.py, knowledge and advisor.py.
+- [API](docs/api.md) describes app.py and index.html. [Power BI](docs/powerbi.md) covers the proposed semantic model.
+- [Testing](docs/testing.md), [evaluation](docs/evaluation.md) and [deployment](docs/deployment.md) explain gold.psv, evaluate.py, GitHub Actions, Docker and monitor.py.
+- [Implementation plan](PLAN.md) covers the deployment status and remaining work.
+
+### Remaining work
+
+Validate restricted reader permissions, actual failure email delivery and unseen Genie questions. Snowflake v2 refreshes through an authenticated export. The offline screenshot reflects the original release.

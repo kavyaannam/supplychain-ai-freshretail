@@ -1,0 +1,633 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Retail Operations Analyst · 16 live Genie trials</title>
+<style>
+*{box-sizing:border-box}body{margin:0;border-top:6px solid #06775f;background:#f4f6f7;color:#18304a;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1120px;margin:auto;padding:44px 28px}h1{font-size:clamp(30px,4vw,48px);letter-spacing:-1.5px;margin:.2em 0}
+.eyebrow,small{color:#146455;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.lead{font-size:18px;color:#455e73;margin-top:4px}.cards,.compare{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:28px 0}
+.cards div{background:#17354d;color:white;border-radius:10px;padding:20px}.cards small{color:#a9dfd4}
+strong{display:block;font-size:28px;margin-top:4px;font-variant-numeric:tabular-nums}
+h2{margin:28px 0 0}p{margin:6px 0 14px}nav{display:flex;flex-wrap:wrap;gap:8px;padding:8px 0 18px}
+button{font:inherit;font-size:14px;padding:8px 14px;border:1px solid #bbcbd6;background:white;color:#163854;border-radius:18px;cursor:pointer}
+button[aria-pressed=true]{background:#0a725d;color:white;border-color:#0a725d}#expand{margin-left:auto}
+section>details{background:white;border:1px solid #dce4e8;margin-bottom:10px;border-radius:10px;overflow:hidden}
+section>details>summary{display:grid;grid-template-columns:32px 1fr 82px 76px;gap:14px;padding:18px;cursor:pointer;align-items:start}
+section>details>summary:hover{background:#f8fbfb}.ordinal,.lat{font-variant-numeric:tabular-nums;color:#577082;font-size:14px}
+.ordinal:before{content:'+';margin-right:3px}details[open]>summary>.ordinal:before{content:'−'}
+.prompt{display:block;font-size:14px;color:#415a70;margin-top:3px}.flag{font-weight:700;font-size:13px;text-align:center;border-radius:5px;padding:4px}
+.Match{background:#e0f5ed;color:#076248}.Review{background:#fff0d9;color:#86420b}
+.answers{padding:14px 24px;background:#f1f8f7}.compare{grid-template-columns:repeat(2,1fr);margin:10px 0;gap:22px}
+.compare p{font-variant-numeric:tabular-nums;font-weight:600;overflow-wrap:anywhere}.query summary{cursor:pointer}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#24465d}footer{font-size:14px;color:#455e73;padding-top:24px}
+@media(max-width:720px){main{padding:24px 12px}.cards{grid-template-columns:1fr 1fr}.cards div{padding:12px}strong{font-size:22px}
+section>details>summary{grid-template-columns:36px 1fr 65px;gap:6px;padding:14px}.flag{grid-column:3}.lat{grid-column:2;grid-row:2}.compare{display:block}}
+@media print{nav{display:none}section>details{break-inside:avoid}}
+</style><main>
+    <div class="eyebrow">FRESHRETAILNET-50K &nbsp; / &nbsp; 2026-12-30 UTC</div>
+    <h1>Retail Operations Analyst</h1>
+    <p class="lead">Sixteen new business questions, each asked once in a fresh Databricks Genie conversation.</p>
+    <div class="cards">
+      <div><small>Strict matches</small><strong>16 / 16</strong></div>
+      <div><small>SQL results returned</small><strong>16 / 16</strong></div>
+      <div><small>Median response</small><strong>14.05 s</strong></div>
+      <div><small>95th percentile</small><strong>75.44 s</strong></div>
+    </div>
+    <h2>Question review</h2>
+    <p>Expand a question to compare answers. Evaluation covers June 26 through July 2, 2024.
+    Daytime covers 06:00 through 21:59. Sales are normalized quantities.</p>
+    <nav><button data-filter="all" aria-pressed="true">All 16</button>
+    <button data-filter="cities">Cities &amp; trends</button>
+    <button data-filter="products">Stores &amp; SKUs</button>
+    <button data-filter="sales">Forecasts &amp; sales</button>
+    <button data-filter="Review">Review (0)</button>
+    <button id="expand">Expand results</button></nav>
+    <p id="empty" hidden>No questions in this group need review.</p>
+    <section>
+        <details data-status="Match" data-section="cities">
+          <summary>
+            <span class="ordinal">01</span><span><b>Week-over-week deterioration</b>
+            <span class="prompt">Which three cities had the largest increase in weighted daytime stockout rate from June 19–25 to June 26–July 2, 2024? Return only city ID and percentage-point increase rounded to two decimals, ranked by unrounded change descending.</span></span>
+            <span class="lat">19.51 s</span>
+            <span class="flag Match">Match</span>
+          </summary>
+          <div class="answers">
+            <small>Requested columns &nbsp;·&nbsp; city / change pp</small>
+            <div class="compare"><div><small>Genie result</small><p>3 / 2.35 · 10 / 2.27 · 4 / 1.65</p></div>
+            <div><small>Reference SQL</small><p>3 / 2.35 · 10 / 2.27 · 4 / 1.65</p></div></div>
+            <p>All ordered results agree. The reference also matched the local Parquet calculation.</p>
+            <details class="query"><summary>Inspect Genie SQL</summary><pre>WITH rates AS (
+  SELECT
+    `city_id`,
+    CASE WHEN business_date BETWEEN &#x27;2024-06-19&#x27; AND &#x27;2024-06-25&#x27; THEN &#x27;baseline&#x27;
+         WHEN business_date BETWEEN &#x27;2024-06-26&#x27; AND &#x27;2024-07-02&#x27; THEN &#x27;comparison&#x27; END AS period,
+    SUM(daytime_stockouts) AS stockouts,
+    SUM(daytime_hours) AS hours
+  FROM `workspace`.`freshretail_genie`.`gold_city_day`
+  WHERE business_date BETWEEN &#x27;2024-06-19&#x27; AND &#x27;2024-07-02&#x27;
+  GROUP BY `city_id`, period
+  HAVING period IS NOT NULL
+),
+stockout_pct AS (
+  SELECT
+    city_id,
+    period,
+    try_divide(100.0 * stockouts,NULLIF(hours,0)) AS pct
+  FROM rates
+  WHERE hours IS NOT NULL AND stockouts IS NOT NULL
+),
+pivoted AS (
+  SELECT
+    city_id,
+    MAX(CASE WHEN period = &#x27;baseline&#x27; THEN pct END) AS baseline_pct,
+    MAX(CASE WHEN period = &#x27;comparison&#x27; THEN pct END) AS comparison_pct
+  FROM stockout_pct
+  GROUP BY city_id
+  HAVING baseline_pct IS NOT NULL AND comparison_pct IS NOT NULL
+)
+SELECT
+  city_id,
+  ROUND(comparison_pct - baseline_pct, 2) AS pct_point_increase
+FROM pivoted
+ORDER BY (comparison_pct - baseline_pct) DESC, city_id ASC
+LIMIT 3</pre></details>
+            <details class="query"><summary>Inspect reference SQL</summary><pre>WITH rates AS (
+ SELECT city_id, business_date &gt;= DATE &#x27;2024-06-26&#x27; AS recent,
+        100.0*sum(daytime_stockouts)/sum(daytime_hours) AS rate
+ FROM workspace.freshretail_genie.gold_city_day WHERE business_date BETWEEN DATE &#x27;2024-06-19&#x27; AND DATE &#x27;2024-07-02&#x27; GROUP BY 1,2)
+SELECT city_id, round(sum(if(recent,rate,-rate)),2) FROM rates GROUP BY city_id
+ORDER BY sum(if(recent,rate,-rate)) DESC,city_id LIMIT 3</pre></details>
+          </div>
+        </details>
+        <details data-status="Match" data-section="cities">
+          <summary>
+            <span class="ordinal">02</span><span><b>Priority markets</b>
+            <span class="prompt">Which three cities had the most daytime stockout hours among cities whose evaluation daytime stockout rate exceeded the weighted network rate for that split? Show just city ID and daytime stockout hours, highest hours first.</span></span>
+            <span class="lat">15.75 s</span>
+            <span class="flag Match">Match</span>
+          </summary>
+          <div class="answers">
+            <small>Requested columns &nbsp;·&nbsp; city / hours out</small>
+            <div class="compare"><div><small>Genie result</small><p>0 / 537,738 · 3 / 67,192 · 13 / 48,982</p></div>
+            <div><small>Reference SQL</small><p>0 / 537,738 · 3 / 67,192 · 13 / 48,982</p></div></div>
+            <p>All ordered results agree. The reference also matched the local Parquet calculation.</p>
+            <details class="query"><summary>Inspect Genie SQL</summary><pre>WITH network AS (
+  SELECT try_divide(SUM(daytime_stockouts)*1.0,SUM(daytime_hours)) AS net_rate
+  FROM workspace.freshretail_genie.gold_city_day
+  WHERE split = &#x27;eval&#x27;
+),
+city_stats AS (
+  SELECT city_id, SUM(daytime_stockouts) AS city_stockout_hours, try_divide(SUM(daytime_stockouts)*1.0,SUM(daytime_hours)) AS city_rate
+  FROM workspace.freshretail_genie.gold_city_day
+  WHERE split = &#x27;eval&#x27; AND city_id IS NOT NULL AND daytime_stockouts IS NOT NULL AND daytime_hours IS NOT NULL
+  GROUP BY city_id
+)
+SELECT city_id, city_stockout_hours
+FROM city_stats, network
+WHERE city_rate &gt; net_rate
+QUALIFY RANK() OVER (ORDER BY city_stockout_hours DESC, city_id ASC) &lt;= 3</pre></details>
+            <details class="query"><summary>Inspect reference SQL</summary><pre>WITH c AS (
+ SELECT city_id,sum(daytime_stockouts) AS lost,sum(daytime_hours) AS exposure
+ FROM workspace.freshretail_genie.gold_city_day WHERE split=&#x27;eval&#x27; GROUP BY city_id)
+SELECT city_id,lost FROM c WHERE lost/exposure&gt;(SELECT sum(lost)/sum(exposure) FROM c)
+ORDER BY lost DESC,city_id LIMIT 3</pre></details>
+          </div>
+        </details>
+        <details data-status="Match" data-section="cities">
+          <summary>
+            <span class="ordinal">03</span><span><b>Concentration risk</b>
+            <span class="prompt">What percentage of all evaluation daytime stockout hours came from the three cities with the highest such hours? Return only the percentage rounded to two decimals.</span></span>
+            <span class="lat">12.59 s</span>
+            <span class="flag Match">Match</span>
+          </summary>
+          <div class="answers">
+            <small>Requested columns &nbsp;·&nbsp; share pct</small>
+            <div class="compare"><div><small>Genie result</small><p>70.69</p></div>
+            <div><small>Reference SQL</small><p>70.69</p></div></div>
+            <p>All ordered results agree. The reference also matched the local Parquet calculation.</p>
+            <details class="query"><summary>Inspect Genie SQL</summary><pre>WITH top3 AS (
+  SELECT city_id, SUM(daytime_stockouts) AS city_stockouts
+  FROM `workspace`.`freshretail_genie`.`gold_city_day`
+  WHERE split = &#x27;eval&#x27; AND daytime_stockouts IS NOT NULL
+  GROUP BY city_id
+  ORDER BY city_stockouts DESC
+  LIMIT 3
+),
+all_eval AS (
+  SELECT SUM(daytime_stockouts) AS total_stockouts
+  FROM `workspace`.`freshretail_genie`.`gold_city_day`
+  WHERE split = &#x27;eval&#x27; AND daytime_stockouts IS NOT NULL
+)
+SELECT ROUND(100.0 * (try_divide(SUM(city_stockouts),NULLIF((SELECT total_stockouts FROM all_eval),0))), 2) AS pct_top3 FROM top3;</pre></details>
+            <details class="query"><summary>Inspect reference SQL</summary><pre>WITH ranked AS (
+ SELECT sum(daytime_stockouts) AS n, row_number() OVER(ORDER BY sum(daytime_stockouts) DESC,city_id) AS r
+ FROM workspace.freshretail_genie.gold_city_day WHERE split=&#x27;eval&#x27; GROUP BY city_id)
+SELECT round(100.0*sum(if(r&lt;=3,n,0))/sum(n),2) FROM ranked</pre></details>
+          </div>
+        </details>
+        <details data-status="Match" data-section="cities">
+          <summary>
+            <span class="ordinal">04</span><span><b>Overnight exposure</b>
+            <span class="prompt">During evaluation, which three cities had the highest overnight stockout percentage? Use only hours outside 06:00–21:59 in both numerator and denominator. Return only city ID and rate as percent rounded to two decimals, highest first.</span></span>
+            <span class="lat">13.57 s</span>
+            <span class="flag Match">Match</span>
+          </summary>
+          <div class="answers">
+            <small>Requested columns &nbsp;·&nbsp; city / overnight pct</small>
+            <div class="compare"><div><small>Genie result</small><p>4 / 37.33 · 7 / 36.09 · 13 / 36.01</p></div>
+            <div><small>Reference SQL</small><p>4 / 37.33 · 7 / 36.09 · 13 / 36.01</p></div></div>
+            <p>All ordered results agree. The reference also matched the local Parquet calculation.</p>
+            <details class="query"><summary>Inspect Genie SQL</summary><pre>WITH overnight AS (
+  SELECT
+    city_id,
+    SUM(stockout_hours - daytime_stockouts) AS overnight_stockout_hours,
+    SUM(observed_hours - daytime_hours) AS overnight_hours
+  FROM workspace.freshretail_genie.gold_city_day
+  WHERE split = &#x27;eval&#x27;
+    AND city_id IS NOT NULL
+    AND observed_hours IS NOT NULL
+    AND daytime_hours IS NOT NULL
+    AND stockout_hours IS NOT NULL
+    AND daytime_stockouts IS NOT NULL
+  GROUP BY city_id
+)
+SELECT city_id,
+       ROUND(try_divide(100.0 * overnight_stockout_hours,NULLIF(overnight_hours,0)), 2) AS overnight_stockout_pct
+FROM (
+  SELECT city_id,
+         overnight_stockout_hours,
+         overnight_hours,
+         RANK() OVER (ORDER BY try_divide(100.0 * overnight_stockout_hours,NULLIF(overnight_hours,0)) DESC) AS rank
+  FROM overnight
+  WHERE overnight_hours &gt; 0
+)
+WHERE rank &lt;= 3
+ORDER BY overnight_stockout_pct DESC, city_id ASC</pre></details>
+            <details class="query"><summary>Inspect reference SQL</summary><pre>SELECT city_id,round(100.0*sum(stockout_hours-daytime_stockouts)/
+ sum(observed_hours-daytime_hours),2) FROM workspace.freshretail_genie.gold_city_day WHERE split=&#x27;eval&#x27;
+GROUP BY city_id ORDER BY sum(stockout_hours-daytime_stockouts)/sum(observed_hours-daytime_hours) DESC,1 LIMIT 3</pre></details>
+          </div>
+        </details>
+        <details data-status="Match" data-section="cities">
+          <summary>
+            <span class="ordinal">05</span><span><b>Weekend gap</b>
+            <span class="prompt">For June 2024, where was the weekend daytime stockout rate furthest above the weekday rate? Use weighted rates and Saturday and Sunday as weekends. Show only the top three city IDs and their gaps in percentage points to two decimals, largest first.</span></span>
+            <span class="lat">19.20 s</span>
+            <span class="flag Match">Match</span>
+          </summary>
+          <div class="answers">
+            <small>Requested columns &nbsp;·&nbsp; city / weekend gap pp</small>
+            <div class="compare"><div><small>Genie result</small><p>7 / 4.79 · 10 / 4.46 · 13 / 4.35</p></div>
+            <div><small>Reference SQL</small><p>7 / 4.79 · 10 / 4.46 · 13 / 4.35</p></div></div>
+            <p>All ordered results agree. The reference also matched the local Parquet calculation.</p>
+            <details class="query"><summary>Inspect Genie SQL</summary><pre>WITH rates AS (
+  SELECT
+    `city_id`,
+    CASE WHEN DAYOFWEEK(`business_date`) IN (7,1) THEN &#x27;weekend&#x27; ELSE &#x27;weekday&#x27; END AS day_type,
+    SUM(`daytime_stockouts`) AS stockouts,
+    SUM(`daytime_hours`) AS hours
+  FROM `workspace`.`freshretail_genie`.`gold_city_day`
+  WHERE `business_date` &gt;= DATE(&#x27;2024-06-01&#x27;) AND `business_date` &lt;= DATE(&#x27;2024-06-30&#x27;)
+    AND `city_id` IS NOT NULL
+    AND `daytime_stockouts` IS NOT NULL
+    AND `daytime_hours` IS NOT NULL
+  GROUP BY `city_id`, day_type
+),
+city_gap AS (
+  SELECT
+    r1.`city_id`,
+    try_divide(100.0 * r1.stockouts,NULLIF(r1.hours,0)) AS weekend_rate,
+    try_divide(100.0 * r2.stockouts,NULLIF(r2.hours,0)) AS weekday_rate,
+    ROUND(try_divide(100.0 * r1.stockouts,NULLIF(r1.hours,0)) - try_divide(100.0 * r2.stockouts,NULLIF(r2.hours,0)), 2) AS gap
+  FROM rates r1
+  JOIN rates r2 ON r1.`city_id` = r2.`city_id`
+  WHERE r1.day_type = &#x27;weekend&#x27; AND r2.day_type = &#x27;weekday&#x27;
+)
+SELECT `city_id`, gap
+FROM (
+  SELECT `city_id`, gap, RANK() OVER (ORDER BY gap DESC) AS rank
+  FROM city_gap
+) ranked
+WHERE rank &lt;= 3
+ORDER BY gap DESC, `city_id` ASC</pre></details>
+            <details class="query"><summary>Inspect reference SQL</summary><pre>WITH parts AS (
+ SELECT city_id,dayofweek(business_date) IN (1,7) AS weekend,
+        sum(daytime_stockouts)*100.0/sum(daytime_hours) AS pct
+ FROM workspace.freshretail_genie.gold_city_day WHERE business_date BETWEEN DATE &#x27;2024-06-01&#x27; AND DATE &#x27;2024-06-30&#x27; GROUP BY 1,2)
+SELECT city_id,round(sum(if(weekend,pct,-pct)),2) FROM parts
+GROUP BY 1 ORDER BY sum(if(weekend,pct,-pct)) DESC,1 LIMIT 3</pre></details>
+          </div>
+        </details>
+        <details data-status="Match" data-section="cities">
+          <summary>
+            <span class="ordinal">06</span><span><b>Daily rate shock</b>
+            <span class="prompt">Across the evaluation week, on which date did the network weighted daytime stockout rate rise most from the previous day? Compare only consecutive dates inside evaluation. Return just the date and increase in percentage points rounded to two decimals.</span></span>
+            <span class="lat">13.42 s</span>
+            <span class="flag Match">Match</span>
+          </summary>
+          <div class="answers">
+            <small>Requested columns &nbsp;·&nbsp; date / increase pp</small>
+            <div class="compare"><div><small>Genie result</small><p>2024-06-30 / 7.50</p></div>
+            <div><small>Reference SQL</small><p>2024-06-30 / 7.50</p></div></div>
+            <p>All ordered results agree. The reference also matched the local Parquet calculation.</p>
+            <details class="query"><summary>Inspect Genie SQL</summary><pre>WITH eval_days AS (
+  SELECT `business_date`,
+         try_divide(100.0 * SUM(`daytime_stockouts`),NULLIF(SUM(`daytime_hours`),0)) AS stockout_pct
+    FROM `workspace`.`freshretail_genie`.`gold_city_day`
+   WHERE `split` ILIKE &#x27;%eval%&#x27;
+     AND `daytime_hours` IS NOT NULL
+     AND `daytime_stockouts` IS NOT NULL
+   GROUP BY `business_date`
+),
+ranked AS (
+  SELECT `business_date`,
+         ROUND(stockout_pct - LAG(stockout_pct) OVER (ORDER BY `business_date`), 2) AS pct_increase
+    FROM eval_days
+)
+SELECT `business_date`, pct_increase
+  FROM ranked
+ WHERE pct_increase IS NOT NULL
+ ORDER BY pct_increase DESC, `business_date` ASC
+ LIMIT 1</pre></details>
+            <details class="query"><summary>Inspect reference SQL</summary><pre>WITH daily AS (
+ SELECT business_date,100.0*sum(daytime_stockouts)/sum(daytime_hours) AS pct
+ FROM workspace.freshretail_genie.gold_city_day WHERE split=&#x27;eval&#x27; GROUP BY 1), changes AS (
+ SELECT business_date,pct-lag(pct) OVER(ORDER BY business_date) AS delta FROM daily)
+SELECT business_date,round(delta,2) FROM changes WHERE delta IS NOT NULL ORDER BY delta DESC,1 LIMIT 1</pre></details>
+          </div>
+        </details>
+        <details data-status="Match" data-section="cities">
+          <summary>
+            <span class="ordinal">07</span><span><b>Sales momentum</b>
+            <span class="prompt">Which three cities had the highest percentage growth in total normalized sales from April to May 2024? Use April sales as the denominator. Return only city ID and percentage growth rounded to two decimals, biggest growth first.</span></span>
+            <span class="lat">14.04 s</span>
+            <span class="flag Match">Match</span>
+          </summary>
+          <div class="answers">
+            <small>Requested columns &nbsp;·&nbsp; city / growth pct</small>
+            <div class="compare"><div><small>Genie result</small><p>4 / 56.93 · 17 / 55.98 · 11 / 37.30</p></div>
+            <div><small>Reference SQL</small><p>4 / 56.93 · 17 / 55.98 · 11 / 37.30</p></div></div>
+            <p>All ordered results agree. The reference also matched the local Parquet calculation.</p>
+            <details class="query"><summary>Inspect Genie SQL</summary><pre>WITH monthly_sales AS (
+  SELECT
+    `city_id`,
+    date_trunc(&#x27;MONTH&#x27;, `business_date`) AS month,
+    SUM(`normalized_sales`) AS total_sales
+  FROM `workspace`.`freshretail_genie`.`gold_city_day`
+  WHERE `business_date` &gt;= &#x27;2024-04-01&#x27; AND `business_date` &lt;= &#x27;2024-05-31&#x27;
+    AND `city_id` IS NOT NULL
+    AND `normalized_sales` IS NOT NULL
+  GROUP BY `city_id`, date_trunc(&#x27;MONTH&#x27;, `business_date`)
+),
+city_growth AS (
+  SELECT
+    a.`city_id`,
+    a.`total_sales` AS april_sales,
+    b.`total_sales` AS may_sales,
+    TRY_DIVIDE(b.`total_sales` - a.`total_sales`, a.`total_sales`) * 100 AS pct_growth
+  FROM monthly_sales a
+  JOIN monthly_sales b
+    ON a.`city_id` = b.`city_id`
+    AND a.`month` = date_trunc(&#x27;MONTH&#x27;, &#x27;2024-04-01&#x27;)
+    AND b.`month` = date_trunc(&#x27;MONTH&#x27;, &#x27;2024-05-01&#x27;)
+  WHERE a.`total_sales` IS NOT NULL AND b.`total_sales` IS NOT NULL
+)
+SELECT `city_id`, ROUND(`pct_growth`, 2) AS pct_growth
+FROM city_growth
+ORDER BY pct_growth DESC, city_id ASC
+LIMIT 3</pre></details>
+            <details class="query"><summary>Inspect reference SQL</summary><pre>WITH months AS (
+ SELECT city_id,sum(if(month(business_date)=4,normalized_sales,0)) AS apr,
+        sum(if(month(business_date)=5,normalized_sales,0)) AS may
+ FROM workspace.freshretail_genie.gold_city_day WHERE business_date BETWEEN DATE &#x27;2024-04-01&#x27; AND DATE &#x27;2024-05-31&#x27; GROUP BY 1)
+SELECT city_id,round(100.0*(may-apr)/apr,2) FROM months WHERE apr&gt;0 ORDER BY (may-apr)/apr DESC,1 LIMIT 3</pre></details>
+          </div>
+        </details>
+        <details data-status="Match" data-section="cities">
+          <summary>
+            <span class="ordinal">08</span><span><b>Persistent network underperformance</b>
+            <span class="prompt">How many cities had a higher daytime stockout rate than the weighted network rate on at least five of the seven evaluation days? Recompute the network rate each day. Return one count.</span></span>
+            <span class="lat">12.99 s</span>
+            <span class="flag Match">Match</span>
+          </summary>
+          <div class="answers">
+            <small>Requested columns &nbsp;·&nbsp; cities</small>
+            <div class="compare"><div><small>Genie result</small><p>2</p></div>
+            <div><small>Reference SQL</small><p>2</p></div></div>
+            <p>All ordered results agree. The reference also matched the local Parquet calculation.</p>
+            <details class="query"><summary>Inspect Genie SQL</summary><pre>WITH daily_network AS (
+  SELECT
+    `business_date`,
+    try_divide(100.0 * SUM(`daytime_stockouts`),NULLIF(SUM(`daytime_hours`),0)) AS network_rate
+  FROM `workspace`.`freshretail_genie`.`gold_city_day`
+  WHERE `split` = &#x27;eval&#x27; AND `daytime_hours` IS NOT NULL AND `daytime_stockouts` IS NOT NULL
+  GROUP BY `business_date`
+),
+city_day AS (
+  SELECT
+    `business_date`,
+    `city_id`,
+    try_divide(100.0 * SUM(`daytime_stockouts`),NULLIF(SUM(`daytime_hours`),0)) AS city_rate
+  FROM `workspace`.`freshretail_genie`.`gold_city_day`
+  WHERE `split` = &#x27;eval&#x27; AND `daytime_hours` IS NOT NULL AND `daytime_stockouts` IS NOT NULL
+  GROUP BY `business_date`, `city_id`
+),
+comparison AS (
+  SELECT
+    c.`city_id`,
+    c.`business_date`,
+    c.`city_rate`,
+    n.`network_rate`,
+    CASE WHEN c.`city_rate` &gt; n.`network_rate` THEN 1 ELSE 0 END AS higher
+  FROM city_day c
+  JOIN daily_network n ON c.`business_date` = n.`business_date`
+)
+SELECT COUNT(*) AS cities_above_network
+FROM (
+  SELECT `city_id`
+  FROM comparison
+  GROUP BY `city_id`
+  HAVING SUM(higher) &gt;= 5
+)</pre></details>
+            <details class="query"><summary>Inspect reference SQL</summary><pre>WITH daily AS (
+ SELECT city_id,daytime_stockouts/daytime_hours AS pct,
+ sum(daytime_stockouts) OVER(PARTITION BY business_date)/sum(daytime_hours) OVER(PARTITION BY business_date) AS benchmark
+ FROM workspace.freshretail_genie.gold_city_day WHERE split=&#x27;eval&#x27;)
+SELECT count(*) FROM (SELECT city_id FROM daily GROUP BY 1 HAVING count_if(pct&gt;benchmark)&gt;=5)</pre></details>
+          </div>
+        </details>
+        <details data-status="Match" data-section="products">
+          <summary>
+            <span class="ordinal">09</span><span><b>Repeat spikes</b>
+            <span class="prompt">How many distinct store and SKU pairs had stockout spikes on at least three different evaluation dates? Return only the count of pairs.</span></span>
+            <span class="lat">13.24 s</span>
+            <span class="flag Match">Match</span>
+          </summary>
+          <div class="answers">
+            <small>Requested columns &nbsp;·&nbsp; pairs</small>
+            <div class="compare"><div><small>Genie result</small><p>1,533</p></div>
+            <div><small>Reference SQL</small><p>1,533</p></div></div>
+            <p>All ordered results agree. The reference also matched the local Parquet calculation.</p>
+            <details class="query"><summary>Inspect Genie SQL</summary><pre>SELECT COUNT(*) AS pair_count FROM (SELECT `store_id`, `product_id` FROM `workspace`.`freshretail_genie`.`gold_features` WHERE `split` = &#x27;eval&#x27; AND `stockout_spike` = true GROUP BY `store_id`, `product_id` HAVING COUNT(DISTINCT `business_date`) &gt;= 3)</pre></details>
+            <details class="query"><summary>Inspect reference SQL</summary><pre>SELECT count(*) FROM (SELECT store_id,product_id FROM workspace.freshretail_genie.gold_features
+WHERE split=&#x27;eval&#x27; AND stockout_spike GROUP BY 1,2 HAVING count(DISTINCT business_date)&gt;=3)</pre></details>
+          </div>
+        </details>
+        <details data-status="Match" data-section="products">
+          <summary>
+            <span class="ordinal">10</span><span><b>Next-day recovery</b>
+            <span class="prompt">Among store-SKU-days with all 16 daytime hours out of stock during evaluation, what percentage had zero stockout hours the very next calendar day? Require both dates in evaluation and exclude pairs without an observed next day. Return one percentage to two decimals.</span></span>
+            <span class="lat">75.44 s</span>
+            <span class="flag Match">Match</span>
+          </summary>
+          <div class="answers">
+            <small>Requested columns &nbsp;·&nbsp; recovered pct</small>
+            <div class="compare"><div><small>Genie result</small><p>32.96</p></div>
+            <div><small>Reference SQL</small><p>32.96</p></div></div>
+            <p>All ordered results agree. The reference also matched the local Parquet calculation.</p>
+            <details class="query"><summary>Inspect Genie SQL</summary><pre>WITH full_out AS (
+  SELECT store_id, product_id, business_date
+  FROM workspace.freshretail_genie.gold_features
+  WHERE split = &#x27;eval&#x27; AND out_hours = 16
+),
+next_day AS (
+  SELECT f.store_id, f.product_id, f.business_date AS day1, f2.business_date AS day2, f2.out_hours
+  FROM full_out f
+  JOIN workspace.freshretail_genie.gold_features f2
+    ON f.store_id = f2.store_id
+    AND f.product_id = f2.product_id
+    AND f2.business_date = DATE_ADD(f.business_date, 1)
+    AND f2.split = &#x27;eval&#x27;
+)
+SELECT ROUND(try_divide(100.0 * SUM(CASE WHEN next_day.out_hours = 0 THEN 1 ELSE 0 END),NULLIF(COUNT(*),0)), 2) AS pct_zero_next_day
+FROM next_day
+WHERE next_day.out_hours IS NOT NULL</pre></details>
+            <details class="query"><summary>Inspect reference SQL</summary><pre>WITH days AS (
+ SELECT out_hours,business_date,lead(out_hours) OVER w AS tomorrow,lead(business_date) OVER w AS next_date
+ FROM workspace.freshretail_genie.gold_features WHERE split=&#x27;eval&#x27; WINDOW w AS (PARTITION BY store_id,product_id ORDER BY business_date))
+SELECT round(100.0*count_if(tomorrow=0)/count(*),2) FROM days
+WHERE out_hours=16 AND next_date=date_add(business_date,1)</pre></details>
+          </div>
+        </details>
+        <details data-status="Match" data-section="products">
+          <summary>
+            <span class="ordinal">11</span><span><b>Cross-store SKU exposure</b>
+            <span class="prompt">During evaluation which three products had a spike in the most distinct stores? Count a store only once per product. Return only product ID and affected store count, descending by count then ascending by product ID.</span></span>
+            <span class="lat">14.13 s</span>
+            <span class="flag Match">Match</span>
+          </summary>
+          <div class="answers">
+            <small>Requested columns &nbsp;·&nbsp; sku / stores</small>
+            <div class="compare"><div><small>Genie result</small><p>4 / 540 · 215 / 393 · 554 / 311</p></div>
+            <div><small>Reference SQL</small><p>4 / 540 · 215 / 393 · 554 / 311</p></div></div>
+            <p>All ordered results agree. The reference also matched the local Parquet calculation.</p>
+            <details class="query"><summary>Inspect Genie SQL</summary><pre>WITH ranked_products AS (
+  SELECT
+    gold_features.product_id,
+    COUNT(DISTINCT gold_features.store_id) AS affected_store_count,
+    RANK() OVER (ORDER BY COUNT(DISTINCT gold_features.store_id) DESC, gold_features.product_id ASC) AS rnk
+  FROM workspace.freshretail_genie.gold_features
+  WHERE gold_features.split = &#x27;eval&#x27; AND gold_features.stockout_spike = TRUE AND gold_features.store_id IS NOT NULL AND gold_features.product_id IS NOT NULL
+  GROUP BY gold_features.product_id
+)
+SELECT product_id, affected_store_count
+FROM ranked_products
+WHERE rnk &lt;= 3
+ORDER BY affected_store_count DESC, product_id ASC</pre></details>
+            <details class="query"><summary>Inspect reference SQL</summary><pre>SELECT product_id,count(DISTINCT store_id) FROM workspace.freshretail_genie.gold_features
+WHERE split=&#x27;eval&#x27; AND stockout_spike GROUP BY 1 ORDER BY 2 DESC,1 LIMIT 3</pre></details>
+          </div>
+        </details>
+        <details data-status="Match" data-section="products">
+          <summary>
+            <span class="ordinal">12</span><span><b>High-exposure stores</b>
+            <span class="prompt">For evaluation, rank stores with at least 500 store-product-days by the percentage of those days with at least eight daytime stockout hours. Show only the top three store IDs and percentages to two decimals, highest unrounded percentage first then lowest store ID.</span></span>
+            <span class="lat">13.44 s</span>
+            <span class="flag Match">Match</span>
+          </summary>
+          <div class="answers">
+            <small>Requested columns &nbsp;·&nbsp; store / severe pct</small>
+            <div class="compare"><div><small>Genie result</small><p>3 / 22.29 · 314 / 21.80 · 713 / 21.59</p></div>
+            <div><small>Reference SQL</small><p>3 / 22.29 · 314 / 21.80 · 713 / 21.59</p></div></div>
+            <p>All ordered results agree. The reference also matched the local Parquet calculation.</p>
+            <details class="query"><summary>Inspect Genie SQL</summary><pre>WITH store_stats AS (
+  SELECT
+    `store_id`,
+    COUNT(*) AS days,
+    SUM(CASE WHEN `out_hours` &gt;= 8 THEN 1 ELSE 0 END) AS eight_hour_days,
+    try_divide(100.0 * SUM(CASE WHEN `out_hours` &gt;= 8 THEN 1 ELSE 0 END),NULLIF(COUNT(*),0)) AS percentage
+  FROM `workspace`.`freshretail_genie`.`gold_features`
+  WHERE `split` ILIKE &#x27;%eval%&#x27; AND `store_id` IS NOT NULL AND `out_hours` IS NOT NULL
+  GROUP BY `store_id`
+  HAVING COUNT(*) &gt;= 500
+)
+SELECT
+  `store_id`,
+  ROUND(percentage,2) AS percentage
+FROM (
+  SELECT
+    `store_id`,
+    percentage,
+    RANK() OVER (ORDER BY percentage DESC, store_id ASC) AS rank
+  FROM store_stats
+)
+WHERE rank &lt;= 3
+ORDER BY percentage DESC, store_id ASC</pre></details>
+            <details class="query"><summary>Inspect reference SQL</summary><pre>SELECT store_id,round(100.0*count_if(out_hours&gt;=8)/count(*),2)
+FROM workspace.freshretail_genie.gold_features WHERE split=&#x27;eval&#x27; GROUP BY 1 HAVING count(*)&gt;=500
+ORDER BY count_if(out_hours&gt;=8)/count(*) DESC,1 LIMIT 3</pre></details>
+          </div>
+        </details>
+        <details data-status="Match" data-section="products">
+          <summary>
+            <span class="ordinal">13</span><span><b>Consecutive spikes</b>
+            <span class="prompt">How many distinct store-SKU pairs had a spike on two or more consecutive calendar days within evaluation? Count each pair once even for longer streaks. Give only the count.</span></span>
+            <span class="lat">19.20 s</span>
+            <span class="flag Match">Match</span>
+          </summary>
+          <div class="answers">
+            <small>Requested columns &nbsp;·&nbsp; pairs</small>
+            <div class="compare"><div><small>Genie result</small><p>3,511</p></div>
+            <div><small>Reference SQL</small><p>3,511</p></div></div>
+            <p>All ordered results agree. The reference also matched the local Parquet calculation.</p>
+            <details class="query"><summary>Inspect Genie SQL</summary><pre>WITH spike_days AS (SELECT `store_id`, `product_id`, `business_date`, ROW_NUMBER() OVER (PARTITION BY `store_id`, `product_id` ORDER BY `business_date`) AS rn FROM `workspace`.`freshretail_genie`.`gold_features` WHERE `split` = &#x27;eval&#x27; AND stockout_spike = true AND `business_date` IS NOT NULL), consecutive_groups AS (SELECT `store_id`, `product_id`, `business_date`, rn, DATEADD(DAY, -rn, `business_date`) AS grp FROM spike_days), streaks AS (SELECT `store_id`, `product_id`, COUNT(*) AS streak_len FROM consecutive_groups GROUP BY `store_id`, `product_id`, grp HAVING COUNT(*) &gt;= 2) SELECT COUNT(DISTINCT CONCAT(CAST(`store_id` AS STRING), &#x27;-&#x27;, CAST(`product_id` AS STRING))) AS pair_count FROM streaks</pre></details>
+            <details class="query"><summary>Inspect reference SQL</summary><pre>WITH spikes AS (
+ SELECT store_id,product_id,business_date,lag(business_date) OVER
+ (PARTITION BY store_id,product_id ORDER BY business_date) AS prev
+ FROM workspace.freshretail_genie.gold_features WHERE split=&#x27;eval&#x27; AND stockout_spike)
+SELECT count(*) FROM (SELECT DISTINCT store_id,product_id FROM spikes WHERE datediff(business_date,prev)=1)</pre></details>
+          </div>
+        </details>
+        <details data-status="Match" data-section="sales">
+          <summary>
+            <span class="ordinal">14</span><span><b>Forecast improvement by city</b>
+            <span class="prompt">Which three cities gained the most in absolute MAE by switching from last week&#x27;s same weekday forecast to the prior seven-day mean during evaluation? Compare identical rows with seven prior days and a weekly lag. Show only city ID and seasonal MAE minus rolling MAE rounded to four decimals, greatest improvement first.</span></span>
+            <span class="lat">13.95 s</span>
+            <span class="flag Match">Match</span>
+          </summary>
+          <div class="answers">
+            <small>Requested columns &nbsp;·&nbsp; city / mae reduction</small>
+            <div class="compare"><div><small>Genie result</small><p>4 / 0.1393 · 10 / 0.1195 · 11 / 0.1132</p></div>
+            <div><small>Reference SQL</small><p>4 / 0.1393 · 10 / 0.1195 · 11 / 0.1132</p></div></div>
+            <p>All ordered results agree. The reference also matched the local Parquet calculation.</p>
+            <details class="query"><summary>Inspect Genie SQL</summary><pre>SELECT city_id, ROUND(AVG(seasonal_abs_error) - AVG(ABS(observed_sales - prior_sales_avg_7)), 4) AS improvement
+FROM workspace.freshretail_genie.gold_features
+WHERE split = &#x27;eval&#x27;
+  AND samples_7 = 7
+  AND sales_lag_7 IS NOT NULL
+  AND prior_sales_avg_7 IS NOT NULL
+GROUP BY city_id
+HAVING improvement IS NOT NULL
+ORDER BY improvement DESC, city_id ASC
+LIMIT 3</pre></details>
+            <details class="query"><summary>Inspect reference SQL</summary><pre>SELECT city_id,round(avg(seasonal_abs_error-abs(observed_sales-prior_sales_avg_7)),4)
+FROM workspace.freshretail_genie.gold_features WHERE split=&#x27;eval&#x27; AND samples_7=7 AND sales_lag_7 IS NOT NULL
+GROUP BY 1 ORDER BY avg(seasonal_abs_error-abs(observed_sales-prior_sales_avg_7)) DESC,1 LIMIT 3</pre></details>
+          </div>
+        </details>
+        <details data-status="Match" data-section="sales">
+          <summary>
+            <span class="ordinal">15</span><span><b>Forecast error under stockouts</b>
+            <span class="prompt">During evaluation, how much higher was mean absolute seasonal forecast error on store-product-days with eight or more daytime stockout hours than on days with zero? Return only the signed difference, severe minus zero, in normalized units to four decimals.</span></span>
+            <span class="lat">15.07 s</span>
+            <span class="flag Match">Match</span>
+          </summary>
+          <div class="answers">
+            <small>Requested columns &nbsp;·&nbsp; mae gap</small>
+            <div class="compare"><div><small>Genie result</small><p>0.1116</p></div>
+            <div><small>Reference SQL</small><p>0.1116</p></div></div>
+            <p>All ordered results agree. The reference also matched the local Parquet calculation.</p>
+            <details class="query"><summary>Inspect Genie SQL</summary><pre>SELECT ROUND(
+  (
+    (SELECT AVG(seasonal_abs_error) FROM `workspace`.`freshretail_genie`.`gold_features` WHERE split = &#x27;eval&#x27; AND out_hours &gt;= 8 AND seasonal_abs_error IS NOT NULL)
+    -
+    (SELECT AVG(seasonal_abs_error) FROM `workspace`.`freshretail_genie`.`gold_features` WHERE split = &#x27;eval&#x27; AND out_hours = 0 AND seasonal_abs_error IS NOT NULL)
+  ), 4
+) AS severe_minus_zero_difference</pre></details>
+            <details class="query"><summary>Inspect reference SQL</summary><pre>SELECT round(avg(if(out_hours&gt;=8,seasonal_abs_error,NULL))-
+ avg(if(out_hours=0,seasonal_abs_error,NULL)),4) FROM workspace.freshretail_genie.gold_features WHERE split=&#x27;eval&#x27;</pre></details>
+          </div>
+        </details>
+        <details data-status="Match" data-section="sales">
+          <summary>
+            <span class="ordinal">16</span><span><b>Demand signal without daytime stockouts</b>
+            <span class="prompt">For evaluation rows with zero daytime stockout hours, a full 28-day sales history and a positive preceding 28-day mean, what percentage had observed sales at least twice that mean? Return only the percentage rounded to two decimals.</span></span>
+            <span class="lat">14.07 s</span>
+            <span class="flag Match">Match</span>
+          </summary>
+          <div class="answers">
+            <small>Requested columns &nbsp;·&nbsp; share pct</small>
+            <div class="compare"><div><small>Genie result</small><p>5.76</p></div>
+            <div><small>Reference SQL</small><p>5.76</p></div></div>
+            <p>All ordered results agree. The reference also matched the local Parquet calculation.</p>
+            <details class="query"><summary>Inspect Genie SQL</summary><pre>SELECT ROUND(try_divide(100.0*COUNT_IF(observed_sales &gt;= 2*prior_sales_avg_28),COUNT(*)),2) AS pct_twice_mean FROM `workspace`.`freshretail_genie`.`gold_features` WHERE split = &#x27;eval&#x27; AND out_hours = 0 AND samples_28 = 28 AND prior_sales_avg_28 &gt; 0</pre></details>
+            <details class="query"><summary>Inspect reference SQL</summary><pre>SELECT round(100.0*count_if(observed_sales&gt;=2*prior_sales_avg_28)/count(*),2)
+FROM workspace.freshretail_genie.gold_features WHERE split=&#x27;eval&#x27; AND out_hours=0 AND samples_28=28 AND prior_sales_avg_28&gt;0</pre></details>
+          </div>
+        </details></section>
+    <footer><b>How to interpret these results</b>
+    <p>The trial uses the live Genie API without adding questions to the agent configuration.
+    A match requires the expected source and the same values, number of columns and row order as the reference SQL.
+    Only numeric and date results are displayed. A review flag can reflect a format or source difference.
+    The comparison checks the result table, not the prose or whether every intermediate step was correct.</p>
+    <p>Latency measures the Genie request through retrieval of the SQL result. It excludes the reference query,
+    local calculation and time between prompts. The 95th percentile uses nearest rank and is the maximum for 16 observations.
+    These selected questions do not establish performance on arbitrary prompts.</p>
+    <p>Source credit · Dingdong-Inc, FreshRetailNet-50K, CC BY 4.0. Derived retail metrics and forecast errors.</p>
+    </footer></main><script>
+const records=[...document.querySelectorAll('section>details')],filters=document.querySelectorAll('[data-filter]');
+filters.forEach(btn=>btn.onclick=()=>{
+ const f=btn.dataset.filter;
+ filters.forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+ records.forEach(r=>r.hidden=!(f==='all'||r.dataset.section===f||r.dataset.status===f));
+ document.querySelector('#empty').hidden=records.some(r=>!r.hidden);
+ toggle.disabled=records.every(r=>r.hidden);
+ toggle.textContent=records.some(r=>!r.hidden&&!r.open)?'Expand results':'Collapse results';
+});
+const toggle=document.querySelector('#expand');
+toggle.onclick=()=>{
+ const open=records.some(r=>!r.hidden&&!r.open);
+ records.forEach(r=>{if(!r.hidden)r.open=open});
+ toggle.textContent=open?'Collapse results':'Expand results';
+};
+</script></html>

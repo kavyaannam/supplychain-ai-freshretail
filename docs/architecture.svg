@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 890" width="1240" height="890" role="img" aria-labelledby="title desc">
+<title id="title">SupplyChain AI — Fresh retail data architecture</title>
+<desc id="desc">FreshRetailNet Parquet enters a Unity Catalog volume and Bronze. Weekly PySpark jobs merge Bronze and revisions into Silver and build Gold. Gold supplies the Databricks dashboard, three Genie views and an authenticated Snowflake export. The FastAPI application checks pipeline health and reference SQL before presenting results with local citations.</desc>
+<defs>
+ <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 8 4 0 8z" fill="#386676"/></marker>
+ <marker id="green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 8 4 0 8z" fill="#007f70"/></marker>
+ <g id="db" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+  <ellipse cx="15" cy="6" rx="13" ry="5"/><path d="M2 6v19c0 7 26 7 26 0V6M2 15c0 7 26 7 26 0"/>
+ </g>
+ <style>
+ text{font-family:"Segoe UI",Arial,sans-serif;fill:#132f46}
+ .label{font-size:15px;letter-spacing:1.8px;font-weight:700}
+ .head{font-size:23px;font-weight:700}
+ .body{font-size:18px;fill:#365269}
+ .meta{font-size:16px;fill:#476077}
+ .teal{fill:#007665}
+ .card{fill:white;stroke:#c4d6df;stroke-width:1.5}
+ .flow{fill:none;stroke:#386676;stroke-width:2.6;stroke-linejoin:round;marker-end:url(#arrow)}
+ .service{fill:none;stroke:#007f70;stroke-width:2.6;stroke-linejoin:round;marker-end:url(#green)}
+ </style>
+</defs>
+<path fill="#f6f9fb" d="M0 0h1240v890H0z"/>
+<path fill="#007965" d="M0 0h1240v7H0z"/>
+<text x="36" y="43" class="label teal">SUPPLYCHAIN AI   /   SYSTEM ARCHITECTURE</text>
+<text x="34" y="91" font-size="38" font-weight="700" letter-spacing="-1">Retail demand and stockout analytics</text>
+<text x="1204" y="46" text-anchor="end" class="meta">Historical release</text>
+<text x="1204" y="80" text-anchor="end" class="head">97 days · 50,000 store–SKU pairs</text>
+<rect x="316" y="122" width="888" height="318" rx="18" fill="#e7eff4" stroke="#c4d6df"/>
+<text x="342" y="158" class="label">DATABRICKS   /   UNITY CATALOG + DELTA LAKE</text>
+<text x="1178" y="158" class="meta" text-anchor="end">Lakeflow · Mondays 08:00 UTC</text>
+<text x="36" y="158" class="label">INPUTS</text>
+<rect x="36" y="181" width="240" height="136" class="card" rx="13"/>
+<text x="54" y="215" class="head">FreshRetailNet</text>
+<text x="54" y="250" class="body">Train + eval Parquet</text>
+<text x="54" y="281" class="body">4.85M daily rows</text>
+<rect x="36" y="347" width="240" height="93" class="card" rx="13"/>
+<text x="54" y="381" class="head">Revision inbox</text>
+<text x="54" y="413" class="body">New or corrected rows</text>
+<path class="flow" d="M276 249H337"/>
+<path class="flow" d="M276 393H615Q630 393 630 378V355"/>
+<g transform="translate(341 181)">
+ <rect width="230" height="162" rx="13" class="card"/>
+ <use href="#db" x="18" y="17" color="#a55421"/>
+ <text x="60" y="40" class="head">Bronze</text>
+ <text x="18" y="79" class="body">Original source rows</text>
+ <text x="18" y="107" class="body">Split and lineage</text>
+ <text x="18" y="135" class="body">File checksums</text>
+</g>
+<path class="flow" d="M571 249H607"/>
+<g transform="translate(611 181)">
+ <rect width="260" height="162" rx="13" class="card"/>
+ <use href="#db" x="18" y="17" color="#4b7192"/>
+ <text x="60" y="40" class="head">Silver</text>
+ <text x="18" y="79" class="body">PySpark + Delta MERGE</text>
+ <text x="18" y="107" class="body">Validated daily facts</text>
+ <text x="18" y="135" class="body">116.4M hourly readings</text>
+</g>
+<path class="flow" d="M871 249H907"/>
+<g transform="translate(911 181)">
+ <rect width="268" height="162" rx="13" class="card"/>
+ <use href="#db" x="18" y="17" color="#ac7800"/>
+ <text x="60" y="40" class="head">Gold</text>
+ <text x="18" y="79" class="body">City totals and forecasts</text>
+ <text x="18" y="107" class="body">Stockout spike flags</text>
+ <text x="18" y="135" class="body">SCD Type 2 + calendar</text>
+</g>
+<path class="flow" d="M740 343V365"/>
+<rect x="659" y="369" width="332" height="48" rx="10" fill="#d4e4ed"/>
+<text x="825" y="399" font-size="17" font-weight="600" text-anchor="middle">Quarantine · Run log · Failure email</text>
+<path class="flow" d="M1045 343V523"/>
+<path class="flow" d="M1045 475H218V523"/>
+<path class="flow" d="M620 475V523"/>
+<circle cx="1045" cy="475" r="5" fill="#386676"/><circle cx="620" cy="475" r="5" fill="#386676"/>
+<text x="36" y="481" class="label">GOLD OUTPUTS</text>
+<text x="236" y="506" class="meta">Live queries</text>
+<text x="638" y="506" class="meta">Three curated views</text>
+<text x="1028" y="506" class="meta" text-anchor="end">On-demand OAuth export</text>
+<rect x="36" y="527" width="364" height="166" rx="14" class="card"/>
+<path d="M59 580v-29m0 29h32m-24-6v-9m9 9v-20m9 20v-14" fill="none" stroke="#007665" stroke-width="3" stroke-linecap="round"/>
+<text x="105" y="575" class="head">AI/BI dashboard</text>
+<text x="58" y="610" class="body">City trends and SKU drill-down</text>
+<text x="58" y="640" class="body">ETL health and forecast errors</text>
+<text x="58" y="670" class="teal" font-size="17" font-weight="600">Embedded Genie chat</text>
+<path class="service" d="M400 663H433"/>
+<rect x="437" y="527" width="366" height="166" rx="14" fill="#0e3d4d"/>
+<path d="M461 552h29v21h-13l-8 8v-8h-8z" fill="none" stroke="#72e2c8" stroke-width="2.4" stroke-linejoin="round"/>
+<text x="505" y="575" class="head" style="fill:white">Genie Agent</text>
+<text x="460" y="610" class="body" style="fill:white">Retail Operations Analyst</text>
+<text x="460" y="640" class="body" style="fill:#d3ecec">KPI definitions and SQL examples</text>
+<text x="460" y="670" font-size="17" font-weight="600" style="fill:#81e6cd">32 benchmarks · 16 new trials</text>
+<rect x="840" y="527" width="364" height="166" rx="14" class="card"/>
+<path d="M864 565h32m-24-14 16 28m-16 0 16-28m-21 11 4 3-4 3m26 0-4-3 4-3" fill="none" stroke="#127bad" stroke-width="2.8" stroke-linecap="round"/>
+<text x="911" y="575" class="head">Snowflake</text>
+<text x="862" y="610" class="body">Validated city-day snapshot</text>
+<text x="862" y="640" class="body">Transactional MERGE</text>
+<text x="862" y="670" class="body">1,746 rows in a secure view</text>
+<path class="service" d="M620 693V731"/>
+<rect x="36" y="735" width="1168" height="121" rx="14" fill="#e2f3ee" stroke="#abd7c9"/>
+<text x="58" y="769" class="label teal">FASTAPI   /   VERIFIED ANSWERS</text>
+<text x="1182" y="769" class="meta" text-anchor="end">Local demo uses synthetic data by default</text>
+<g font-size="19" font-weight="600">
+ <text x="58" y="820">Question list</text>
+ <text x="290" y="820">Pipeline health</text>
+ <text x="551" y="820">Compare with SQL</text>
+ <text x="848" y="820">Answer + KPI citation</text>
+</g>
+<path class="service" d="M210 813h52"/><path class="service" d="M465 813h55"/><path class="service" d="M765 813h52"/>
+</svg>

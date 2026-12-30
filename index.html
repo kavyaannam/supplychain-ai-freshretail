@@ -1,0 +1,88 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>SupplyChain AI · Operations</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f9;color:#142c44;font:15px/1.55 "Segoe UI",Arial,sans-serif}header{background:#102840;color:white;padding:20px 5%;display:flex;align-items:center;gap:25px;flex-wrap:wrap}b{font-size:20px;letter-spacing:-.6px}b span{color:#62e4c2}nav{display:flex;gap:5px;flex-wrap:wrap}button,select,input{font:inherit;border:1px solid #dae3ea;border-radius:8px;background:white;padding:9px 14px;color:inherit}button,select{cursor:pointer}nav button{background:none;border:none;color:#cddce9}button:hover,.active,.primary{background:#087969;color:white}header small{color:#ffd48d;margin-left:auto}main{max-width:1250px;margin:auto;padding:32px 4%}h1{font-size:32px;letter-spacing:-1px;margin:0}p,small{color:#566c80}h2{font-size:18px;margin:0 0 14px}section{background:white;padding:22px;border:1px solid #dfe7ed;border-radius:15px;overflow:auto;box-shadow:0 3px 8px #16395804}article{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(225px,100%),1fr));gap:16px;margin:20px 0}strong{display:block;font-size:32px;letter-spacing:-1px}table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}td,th{padding:10px;border-bottom:1px solid #edf1f5}th,summary{font-size:13px;color:#506579;text-transform:capitalize}summary{cursor:pointer}form,.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}input{flex:1;min-width:160px}i{display:block;background:#eaf1f4;border-radius:6px;margin:6px 0 14px}em{display:block;height:15px;background:#0a9984;border-radius:6px}.warn{background:#fff4df;color:#814306;border:1px solid #f6dfba}details{padding:10px 0}code{overflow-wrap:anywhere;color:#087969}#error{color:#982911}section+section{margin-top:15px}article section+section{margin:0}footer{margin:28px 0;font-size:13px;color:#657b8d}
+</style>
+<header><b><span>◈</span> SupplyChain <span>AI</span></b><nav></nav><small id=source></small></header>
+<main><div id=error role=alert></div><div id=view></div><footer>Kavya Annam &nbsp; / &nbsp; Reverse logistics intelligence &nbsp; · &nbsp; Advisory only &nbsp; · &nbsp; <a href="/docs">API reference</a></footer></main>
+<script>
+const $=id=>document.getElementById(id),v=$('view'),titles=['Control tower','Investigation copilot','Data observatory','Evaluation center','Retail Genie']
+const esc=x=>String(x??'—').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const table=a=>a.length?'<table><tr>'+Object.keys(a[0]).map(k=>'<th>'+esc(k)+'</th>').join('')+'</tr>'+a.map(r=>'<tr>'+Object.values(r).map(t=>'<td>'+esc(t)+'</td>').join('')+'</tr>').join('')+'</table>':'No matching records'
+const cards=o=>'<article>'+Object.entries(o).map(([k,x])=>'<section><small>'+esc(k)+'</small><strong>'+esc(x)+'</strong></section>').join('')+'</article>'
+let data,key='',product='',route=''
+async function api(path,obj){
+$('error').textContent=''
+let r=await fetch('/'+path,{method:obj?'POST':'GET',headers:{'Content-Type':'application/json','X-Key':key},body:JSON.stringify(obj)})
+if(r.status===401&&!key){key=prompt('Local application key');if(key)return api(path,obj)}
+if(!r.ok){const error=await r.json().catch(()=>({}));throw Error(typeof error.detail==='string'?error.detail:'Request failed · '+r.status+' · Check input, access or pipeline status.')}
+return r.json()}
+window.onunhandledrejection=e=>$('error').textContent=e.reason.message
+function filter(k,val){
+ const choices=data[k+'s']
+ const label=k==='route'?'agency / route':'product'
+ return '<select aria-label="'+k+'" onchange="'+k+'=this.value;draw()"><option value="">All '+label+'s</option>'+choices.map(x=>'<option value="'+x+'" '+(x==val?'selected':'')+'>'+label+' '+x+'</option>').join('')+'</select>'
+}
+const sum=(a,k)=>a.reduce((t,r)=>t+r[k],0),pct=(n,d)=>d?(100*n/d).toFixed(2)+'%':'—'
+const fmt=x=>x.toLocaleString('en-US')
+let version=0
+async function draw(){
+ const here=++version, panel=$('panel'),params=new URLSearchParams()
+ if(product)params.set('product',product)
+ if(route){let [a,r]=route.split('/');params.set('agency',a);params.set('route',r)}
+ panel.textContent='Loading weekly totals…'
+ const result=await api('dashboard?'+params)
+ if(version!==here||panel!==$('panel'))return
+ const w=result.weeks,all=result.products,peak=Math.max(1,...w.map(x=>x.demand))
+ if(!w.length){panel.innerHTML='<p>No observations for this combination. Clear a filter to continue.</p>';return}
+ const routes=result.routes.map(r=>({'Agency / route':r.agency+' / '+r.route,sold:fmt(r.sold),returned:fmt(r.returned),ratio:pct(r.returned,r.sold)}))
+ panel.innerHTML=cards({'Adjusted demand':fmt(sum(w,'demand')),'Units sold':fmt(sum(w,'sold')),'Units returned':fmt(sum(w,'returned')),'Returns / sales':pct(sum(w,'returned'),sum(w,'sold'))})+
+ '<article><section><h2>Weekly demand · units</h2>'+w.map(r=>'Week '+r.week+' &nbsp; <b>'+fmt(r.demand)+'</b><i><em style="width:'+100*r.demand/peak+'%"></em></i>').join('')+'</section><section><h2>Top routes by units returned</h2>'+table(routes)+'</section></article>'+
+ '<section><h2>Top products by units returned</h2><p>Returns can reflect earlier sales. The 5% review threshold is illustrative. Product investigations cover all routes.</p>'+
+ all.map(r=>'<div class="row"><b>Product '+r.product+'</b> &nbsp; '+fmt(r.returned)+' returns · '+pct(r.returned,r.sold)+' <button onclick="go(1,\'Why are returns high for product '+r.product+'?\')">Investigate product →</button>'+(r.sold&&r.returned/r.sold>.05?'<span class="warn">Above 5% review threshold</span>':'')+'</div>').join('<hr>')+
+ '<details><summary>Inspect weekly rows · first 100</summary>'+table(result.details)+'</details></section>'
+}
+function sourceProfile(){
+ let p=data.profile
+ if(!p)return ''
+ return '<section><h2>Full training file · streaming profile</h2><p>'+fmt(p.rows)+' rows across '+p.weeks.length+' weeks · '+(p.size/1e9).toFixed(2)+' GB · '+p.seconds+' seconds for the first scan. Lag candidates are rows where returns exceed sales. The cause is unverified.</p>'+table(p.weeks)+'</section>'
+}
+function evidence(r){return '<section><h2>'+esc(r.question)+'</h2>'+esc(r.answer)+'<p><code>'+r.trace.join(' → ')+'</code> · '+r.ms+' ms</p>'+Object.entries(r.rows).map(([k,a])=>'<h2>'+k+'</h2>'+table(a)).join('')+r.docs.map(d=>'<p>'+esc(d.excerpt)+' <code>'+esc(d.source)+'</code></p>').join('')+'<small>Gold · '+r.batches.map(x=>x.slice(0,8)).join(', ')+'</small><p>'+esc(r.action)+' · '+esc(r.advisor)+' · '+r.status+'</p>'+(r.status=='pending'?['approved','rejected'].map(x=>'<button onclick="decide(\''+r.id+'\',\''+x+'\')">'+(x=='approved'?'Approve':'Reject')+'</button>').join(' '):'')+'</section>'}
+async function decide(id,status){await api('review/'+id,{status});go(1)}
+async function ask(){let question=$('q').value;$('result').innerHTML=evidence(await api('ask',{question}))}
+let session=null
+async function retailPage(){
+ const root=document.createElement('div'); v.append(root); session=null
+ const catalog=await api('genie/questions')
+ if(!root.isConnected)return
+ root.innerHTML='<section><h2>Retail Operations Analyst</h2><p><b>'+(catalog.mode==='mock'?'Mock · synthetic results':'Live · Databricks')+'</b> &nbsp; Choose a verified business question. Follow-ups use the current conversation.</p><form id="genie-form"><select style="max-width:100%" aria-label="Retail question">'+catalog.questions.map(q=>'<option>'+esc(q)+'</option>').join('')+'</select> <button class="primary">Ask Genie</button> <button type="button" id="restart">Start over</button></form><p role="status" id="waiting"></p></section><div id="thread"></div>'
+ const form=root.querySelector('form'), thread=$('thread'), status=$('waiting')
+ $('restart').onclick=()=>go(4)
+ async function send(question){
+  root.querySelectorAll('button').forEach(b=>b.disabled=true)
+  status.textContent='Checking pipeline status and verifying the answer…'
+  try{
+   const r=await api('genie/ask',{question,session})
+   if(!root.isConnected)return
+   session=r.session
+   const box=document.createElement('section')
+   box.innerHTML='<h2>'+esc(r.question)+'</h2>'+table(r.rows)+'<p>'+esc(r.mode==='mock'?'Synthetic example':r.source)+' · Revision '+esc(r.batch)+' · Through '+esc(r.last_date)+'</p>'+r.docs.map(d=>'<details><summary>Metric definition · '+esc(d.source)+'</summary>'+esc(d.excerpt)+'</details>').join('')
+   thread.querySelectorAll('button').forEach(b=>b.remove())
+   thread.prepend(box)
+   if(r.follow_up){const b=document.createElement('button');b.textContent=r.follow_up;b.onclick=()=>send(r.follow_up);box.append(b)}
+   status.textContent=''
+  }catch(e){status.textContent=e.message}
+  finally{root.querySelectorAll('button').forEach(b=>b.disabled=false)}
+ }
+ form.onsubmit=e=>{e.preventDefault();send(form.querySelector('select').value)}
+}
+async function go(i,q=''){
+document.querySelector('nav').innerHTML=titles.map((t,j)=>'<button class="'+(j==i?'active':'')+'" onclick="go('+j+')">'+t+'</button>').join('')
+v.innerHTML='<h1>'+titles[i]+'</h1>'
+if(i===4){$('source').textContent='Retail analytics';return retailPage()}
+$('source').textContent=data.source
+if(i==0){v.innerHTML+='<p>Demand & returns &nbsp; / &nbsp; Weekly distribution performance</p><div class=row>'+filter('product',product)+filter('route',route)+'</div><div id=panel></div>';draw()}
+if(i==1){let h=await api('history');v.innerHTML+='<p>Ask about returns, route ratios, demand or procedures. Reviews only record a decision.</p><form onsubmit="ask();return false"><input id=q required minlength=3 maxlength=300 aria-label="Question" placeholder="Which products had the highest returns?"><button class=primary>Investigate →</button></form><br><div id=result></div><h3>Recent investigations</h3>'+h.map(r=>'<details><summary>'+esc(r.question)+' · '+r.status+'</summary>'+evidence(r)+'</details>').join('');if(q){$('q').value=q;ask()}}
+if(i==2){let a=data.batches,n=sum(a,'accepted'),m=sum(a,'rejected');v.innerHTML+='<p>CSV → Bronze → Validated silver → Weekly gold → Read-only SQL</p>'+cards({'Loaded rows':fmt(n+m),'Accepted':fmt(n),'Quarantined':m,'Acceptance':pct(n,n+m),'Reconciliation':data.reconciled?'Pass':'Fail'})+'<section><h2>Ingestion history · UTC</h2>'+table(a.map(r=>({...r,id:r.id.slice(0,8)})))+'</section><section><h2>Quarantine · first 50</h2>'+table(data.errors)+'</section>'+sourceProfile()}
+if(i==3){let r=await api('evaluation');v.innerHTML+='<p>Deterministic regression suite · synthetic data · '+r.cases.length+' questions</p>'+cards({'Gate':r.gate?'Pass':'Fail','Overall':pct(r.metrics.overall,1),'P95 latency':r.p95_ms+' ms','Model usage':'0 tokens · $0'})+'<section>'+table([r.metrics])+'</section><section><h2>Case traces</h2>'+table(r.cases.map(c=>({question:c.q,trace:c.trace.join(' → '),source:c.doc,ms:c.ms,pass:c.passed})))+'</section>'}}
+api('overview').then(d=>{data=d;$('source').textContent=d.source;go(location.hash==='#genie'?4:0)})
+</script></html>

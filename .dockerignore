@@ -1,0 +1,11 @@
+*
+!requirements.txt
+!*.py
+!index.html
+!report.json
+!knowledge/
+!knowledge/*.md
+!retail_knowledge/
+!retail_knowledge/*.md
+!fixtures/
+!fixtures/demo.csv

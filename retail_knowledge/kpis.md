@@ -1,0 +1,6 @@
+# Availability and observed volume
+Daytime covers 06:00 through 21:59. Divide summed stockout hours by summed observed hours on the same time basis. For a percentage multiply by 100. Each observation represents one store, product and hour. A city with more hours out of stock can have a lower rate because its exposure is larger. Sales are normalized quantities. Stockout flags cannot establish lost sales or revenue.
+# Spike review
+A flagged store-product-day had at least 21 observations in the preceding 28 days and exceeded its historical mean by at least four daytime hours and two sample standard deviations. Exclude insufficient histories from the denominator. Investigate availability records before attributing a cause. These flags do not authorize ordering or inventory changes.
+# Forecast comparison
+The seasonal forecast uses the same weekday one week earlier. The rolling forecast requires seven complete previous days. Both predict one day of normalized observed sales. Mean absolute error (MAE) uses normalized units. Weighted absolute percentage error (WAPE) divides summed absolute errors by summed actuals. A lower error on June 26 through July 2, 2024 does not establish performance on future releases.

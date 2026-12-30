@@ -1,0 +1,16 @@
+.venv/
+.env*
+!.env.example
+data/
+*.log
+*.db*
+__pycache__/
+.pytest_cache/
+*.csv
+!fixtures/demo.csv
+*.zip
+*.7z
+*.pem
+*.p8
+*.parquet
+*.jsonl

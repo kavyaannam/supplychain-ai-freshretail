@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SupplyChain AI · Kavya Annam</title>
+<meta name="description" content="Explore the FreshRetailNet stockout pipeline, its architecture and 16 Databricks Genie answers checked against SQL.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7f8;color:#16344b;font:17px/1.55 system-ui,sans-serif}
+main,nav,footer{width:min(1120px,92%);margin:auto}
+nav,footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;padding:24px 0}
+a{color:#006958;text-underline-offset:4px;font-weight:650}
+a:hover{text-decoration-thickness:3px}
+header{background:#12344a;color:#fff;padding:clamp(24px,5vw,60px);border-radius:18px}
+h1,h2{line-height:1.12;letter-spacing:-.035em;margin:.35em 0}
+h1{font-size:clamp(34px,5.3vw,63px);max-width:19ch}
+h2{font-size:clamp(28px,4vw,40px)}
+p{max-width:76ch;margin:12px 0 22px}
+header p{color:#dfedf2;max-width:62ch}
+small{font-size:13px;letter-spacing:.08em;text-transform:uppercase;font-weight:750;color:#006958}
+header small{color:#9ae7d4}
+.cta{display:inline-block;background:#a2f0db;color:#103947;padding:12px 18px;text-decoration:none;border-radius:8px}
+.cta:hover{background:#fff}
+dl{display:grid;grid-template-columns:repeat(3,1fr);margin:34px 0 0;border-top:1px solid #456174;padding-top:20px;gap:16px}
+dt{color:#cae4eb;font-size:15px}
+dd{font-size:clamp(24px,3vw,36px);font-weight:700;margin:0;letter-spacing:-.02em}
+section{margin:50px 0}
+img{width:100%;height:auto;display:block;border-radius:12px;border:1px solid #d6e2e5}
+footer{font-size:14px;border-top:1px solid #c5d3dc}
+@media(max-width:640px){dl{grid-template-columns:1fr}dl div{display:flex;align-items:center;justify-content:space-between;gap:12px}nav{font-size:15px}section{margin:32px 0}}
+</style>
+</head>
+<body>
+<nav aria-label="Project"><strong>SupplyChain AI &nbsp; / &nbsp; Kavya Annam</strong><a href="https://github.com/kavyaannam/supplychain-ai-freshretail">View source on GitHub ↗</a></nav>
+<main>
+<header>
+<small>FreshRetailNet-50K · 18 cities · 97 days</small>
+<h1>Where should retail teams investigate stockouts first?</h1>
+<p>City 3 had the highest daytime stockout rate at 22.57%. City 0 had the most stockout hours at 7,680,632. The rate helps compare cities of different sizes. The count shows where shoppers faced the most hours of unavailable products.</p>
+<a class="cta" href="genie_trials.html">Explore 16 Genie trials and SQL →</a>
+<dl>
+<div><dt>Store-product-days</dt><dd>4.85M</dd></div>
+<div><dt>Hourly observations</dt><dd>116.4M</dd></div>
+<div><dt>Daytime stockout rate</dt><dd>19.75%</dd></div>
+</dl>
+</header>
+<section>
+<small>01 &nbsp; / &nbsp; Architecture</small>
+<h2>From hourly observations to verified answers</h2>
+<p>A weekly PySpark job merges corrections into Delta Lake and updates feature windows. Unity Catalog views supply the dashboard and the Genie analyst. An on-demand export reconciles 1,746 city-day rows with Snowflake.</p>
+<a href="architecture.svg"><img src="architecture.svg" width="1240" height="890" alt="FreshRetailNet through Bronze, Silver and Gold to Genie, the dashboard, the guarded FastAPI application and Snowflake. Open the full diagram."></a>
+<p><a href="architecture.svg">Open full diagram</a> · <a href="architecture.png" download>Download PNG</a> · <a href="https://github.com/kavyaannam/supplychain-ai-freshretail/blob/main/docs/operations.md">Read the ETL runbook</a></p>
+</section>
+<section>
+<small>02 &nbsp; / &nbsp; Analysis</small>
+<h2>Compare stockout hours and rates</h2>
+<p>The daytime rate divides flagged hours by observed store-product hours from 06:00 through 21:59. Sales are normalized. This historical snapshot cannot establish how much demand went unmet.</p>
+<a href="fresh.png"><img src="fresh.png" loading="lazy" alt="Dashboard snapshot from the original FreshRetailNet release showing stockout comparisons across cities"></a>
+</section>
+<section>
+<small>03 &nbsp; / &nbsp; Validation</small>
+<h2>Check Genie’s answers against SQL</h2>
+<p>All 16 first responses matched the ordered reference results in a separate set of complex trials. Median response time was 14.05 seconds. Inspect each question, the generated SQL and the reference calculation in the recorded report. Live queries require private workspace access.</p>
+<a href="genie_trials.html">Review all 16 trials →</a>
+</section>
+</main>
+<footer><span>Data from Dingdong-Inc, Wang et al. (2025) · <a href="https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K">FreshRetailNet-50K</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span><span>Hourly arrays aligned, expanded and aggregated.</span></footer>
+</body>
+</html>
