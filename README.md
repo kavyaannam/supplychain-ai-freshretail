@@ -1,9 +1,29 @@
 # SupplyChain AI | Fresh retail demand and stockouts
 **Kavya Annam** · PySpark · Delta Lake · Unity Catalog · Snowflake · Databricks Genie
 
-Where should replenishment teams investigate first? This project compares stockout rates and hours across 18 cities. It processes 4.85 million daily observations, reconciles 1,746 city-day totals in Snowflake and checks conversational answers against SQL.
+**Where should replenishment teams investigate first?** City 3 had the highest daytime stockout rate (22.57%). City 0 had the largest total exposure (7,680,632 store-product hours). I built a retail data pipeline and a Databricks Genie Agent to help analysts compare those measures, investigate recurring shortages and check the evidence behind each answer.
 
 [Portfolio report](https://kavyaannam.github.io/supplychain-ai-freshretail/) · [16 Genie trials with SQL](https://kavyaannam.github.io/supplychain-ai-freshretail/genie_trials.html)
+
+## Which data did I use?
+
+I used [FreshRetailNet-50K on Kaggle](https://www.kaggle.com/datasets/phmnguynph/freshretailnet-50k), released by Dingdong-Inc under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The [source and data contract](docs/freshretail.md) explain how to reproduce the analysis.
+
+| Coverage | Historical data |
+|---|---|
+| Dates | March 28 to July 2, 2024 · 90 training days and 7 evaluation days |
+| Network | 898 stores · 865 products · 18 anonymized cities · 50,000 observed store-product pairs |
+| Daily grain | 4,850,000 unique combinations of store, product and date |
+| Hourly grain | Each daily row contains 24 normalized sales values and 24 stockout flags. Matching by hour gives 116,400,000 paired observations |
+
+The dataset measures observed sales and stock availability. It cannot establish lost revenue, unmet demand, returns or shipment delays. The repository contains code and aggregate findings. Download the source Parquet files separately to reproduce the cloud run.
+
+## What I built
+
+1. **Extract.** I checked the training and evaluation files against their checksums, landed them in a Unity Catalog volume and preserved the source rows in Bronze.
+2. **Transform.** I paired sales and stockout flags by hour in PySpark, validated the daily totals and quarantined invalid records. Delta MERGE handles new and corrected records. The weekly pipeline expands hourly pairs through a view to avoid rewriting the full hourly history.
+3. **Load and monitor.** I built Gold city totals, SCD Type 2 store and product histories, a date dimension, rolling forecasts and stockout spike flags. A Monday job runs quality checks and records pipeline status. A separate on-demand export reconciled all 1,746 city-days in Snowflake.
+4. **Serve and verify.** I connected a three-page Databricks dashboard and the **Retail Operations Analyst** Genie Agent to Gold data. The FastAPI application checks pipeline health and compares answers against reference SQL.
 
 ## Architecture
 
@@ -11,7 +31,21 @@ Where should replenishment teams investigate first? This project compares stocko
 
 [Architecture guide](docs/architecture.md) · [Data model](docs/model.md) · [Weekly ETL](docs/operations.md) · [Testing strategy](docs/testing.md)
 
-## Conversational analytics
+## Databricks AI/BI Genie Agent
+
+**Example from the live trials** · In June 2024, which cities had the largest increase in daytime stockout rate on weekends compared with weekdays?
+
+| City | Weekend rate minus weekday rate | SQL verification |
+|---|---:|---|
+| 7 | +4.79 percentage points | Matched |
+| 10 | +4.46 percentage points | Matched |
+| 13 | +4.35 percentage points | Matched |
+
+Genie calculated a separate weighted rate for each period using total flagged hours divided by total observed daytime hours. The [weekend comparison and 15 other trials](https://kavyaannam.github.io/supplychain-ai-freshretail/genie_trials.html) show the generated SQL alongside an independent reference query.
+
+**Multi-turn example.** When asked for total daytime stockout hours, the guarded agent returned **15,325,567**. The follow-up “And for evaluation?” narrowed the same measure to the final seven days and returned **1,014,031**.
+
+**Application guardrails.** Pipeline Monitoring blocks stale or failed runs. Data Quality checks the revision, counts and rejected records. The application restricts questions, checks returned columns and values, and withholds mismatches. The RAG Knowledge agent supplies reviewed KPI definitions. These additional checks apply to the FastAPI path. The native dashboard chat has separate Unity Catalog access controls.
 
 **[Retail Operations Analyst](docs/genie.md)** connects Databricks AI/BI Genie to three documented Unity Catalog views. The native evaluation graded 32 of 32 curated questions correct. All generated and reference queries executed successfully. Four verified application turns had a median elapsed time of 12.97 seconds. See [benchmark SQL and agent configuration](cloud/retail_genie.json) and [measured results](docs/genie_results.json).
 
@@ -84,4 +118,4 @@ On Linux use `source .venv/bin/activate`. Visit [the control tower](http://127.0
 
 ### Remaining work
 
-Validate restricted reader permissions, actual failure email delivery and unseen Genie questions. Snowflake v2 refreshes through an authenticated export. The offline screenshot reflects the original release.
+Validate restricted reader permissions and actual failure email delivery. Have an independent reviewer label a new set of Genie questions. Snowflake v2 refreshes through an authenticated export. The offline screenshot reflects the original release.

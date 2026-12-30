@@ -22,6 +22,8 @@ small{font-size:13px;letter-spacing:.08em;text-transform:uppercase;font-weight:7
 header small{color:#9ae7d4}
 .cta{display:inline-block;background:#a2f0db;color:#103947;padding:12px 18px;text-decoration:none;border-radius:8px}
 .cta:hover{background:#fff}
+.result{background:#e0f3ee;border-left:4px solid #007664;padding:18px 22px;border-radius:0 10px 10px 0}
+.result p{margin:6px 0}
 dl{display:grid;grid-template-columns:repeat(3,1fr);margin:34px 0 0;border-top:1px solid #456174;padding-top:20px;gap:16px}
 dt{color:#cae4eb;font-size:15px}
 dd{font-size:clamp(24px,3vw,36px);font-weight:700;margin:0;letter-spacing:-.02em}
@@ -37,7 +39,7 @@ footer{font-size:14px;border-top:1px solid #c5d3dc}
 <header>
 <small>FreshRetailNet-50K · 18 cities · 97 days</small>
 <h1>Where should retail teams investigate stockouts first?</h1>
-<p>City 3 had the highest daytime stockout rate at 22.57%. City 0 had the most stockout hours at 7,680,632. The rate helps compare cities of different sizes. The count shows where shoppers faced the most hours of unavailable products.</p>
+<p>City 3 had the highest daytime stockout rate at 22.57%. City 0 had the most stockout hours at 7,680,632. I built a PySpark pipeline and a Databricks Genie Agent to help analysts compare these measures and investigate recurring shortages.</p>
 <a class="cta" href="genie_trials.html">Explore 16 Genie trials and SQL →</a>
 <dl>
 <div><dt>Store-product-days</dt><dd>4.85M</dd></div>
@@ -46,23 +48,34 @@ footer{font-size:14px;border-top:1px solid #c5d3dc}
 </dl>
 </header>
 <section>
-<small>01 &nbsp; / &nbsp; Architecture</small>
+<small>01 &nbsp; / &nbsp; Dataset and transformations</small>
+<h2>What’s in FreshRetailNet-50K?</h2>
+<p>The <a href="https://www.kaggle.com/datasets/phmnguynph/freshretailnet-50k">Kaggle release</a> covers 898 stores, 865 products and 50,000 observed store-product pairs from March 28 through July 2, 2024. Each daily record contains 24 normalized sales values and 24 hourly stockout flags.</p>
+<p>I checked the source files, paired each sale with the flag for the same hour, and validated the daytime totals. Delta Lake merges new and corrected records. The pipeline preserves store and product history, computes rolling forecasts and flags unusual increases in stockout hours.</p>
+</section>
+<section>
+<small>02 &nbsp; / &nbsp; Architecture</small>
 <h2>From hourly observations to verified answers</h2>
 <p>A weekly PySpark job merges corrections into Delta Lake and updates feature windows. Unity Catalog views supply the dashboard and the Genie analyst. An on-demand export reconciles 1,746 city-day rows with Snowflake.</p>
 <a href="architecture.svg"><img src="architecture.svg" width="1240" height="890" alt="FreshRetailNet through Bronze, Silver and Gold to Genie, the dashboard, the guarded FastAPI application and Snowflake. Open the full diagram."></a>
 <p><a href="architecture.svg">Open full diagram</a> · <a href="architecture.png" download>Download PNG</a> · <a href="https://github.com/kavyaannam/supplychain-ai-freshretail/blob/main/docs/operations.md">Read the ETL runbook</a></p>
 </section>
 <section>
-<small>02 &nbsp; / &nbsp; Analysis</small>
+<small>03 &nbsp; / &nbsp; Analysis</small>
 <h2>Compare stockout hours and rates</h2>
 <p>The daytime rate divides flagged hours by observed store-product hours from 06:00 through 21:59. Sales are normalized. This historical snapshot cannot establish how much demand went unmet.</p>
 <a href="fresh.png"><img src="fresh.png" loading="lazy" alt="Dashboard snapshot from the original FreshRetailNet release showing stockout comparisons across cities"></a>
 </section>
 <section>
-<small>03 &nbsp; / &nbsp; Validation</small>
-<h2>Check Genie’s answers against SQL</h2>
+<small>04 &nbsp; / &nbsp; Databricks AI/BI Genie Agent</small>
+<h2>Ask the Retail Operations Analyst</h2>
+<p>The agent uses three Unity Catalog views, reviewed KPI definitions and parameterized SQL examples. The FastAPI application checks data quality and pipeline health, verifies the returned values against SQL and provides citations. The native dashboard chat operates separately.</p>
+<div class="result"><small>Recorded live trial · June 2024</small>
+<p><strong>Where did daytime stockout rates rise most on weekends?</strong></p>
+<p>City 7 led with a 4.79 percentage point increase over weekdays. City 10 followed at 4.46 points and City 13 at 4.35. All three matched the reference SQL.</p></div>
+<p>In a separate multi-turn test, the agent reported 15,325,567 daytime stockout hours. The follow-up “And for evaluation?” narrowed the answer to 1,014,031 hours in the final seven days.</p>
 <p>All 16 first responses matched the ordered reference results in a separate set of complex trials. Median response time was 14.05 seconds. Inspect each question, the generated SQL and the reference calculation in the recorded report. Live queries require private workspace access.</p>
-<a href="genie_trials.html">Review all 16 trials →</a>
+<a href="genie_trials.html">Review all 16 trials →</a> · <a href="https://github.com/kavyaannam/supplychain-ai-freshretail/blob/main/docs/genie.md">Agent setup and guardrails</a>
 </section>
 </main>
 <footer><span>Data from Dingdong-Inc, Wang et al. (2025) · <a href="https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K">FreshRetailNet-50K</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span><span>Hourly arrays aligned, expanded and aggregated.</span></footer>
