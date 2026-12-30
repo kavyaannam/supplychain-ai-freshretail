@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SupplyChain AI · Kavya Annam</title>
+<title>SupplyChain AI · Retail demand and stockout analytics</title>
 <meta name="description" content="Explore the FreshRetailNet stockout pipeline, its architecture and 16 Databricks Genie answers checked against SQL.">
 <style>
 *{box-sizing:border-box}
@@ -34,12 +34,13 @@ footer{font-size:14px;border-top:1px solid #c5d3dc}
 </style>
 </head>
 <body>
-<nav aria-label="Project"><strong>SupplyChain AI &nbsp; / &nbsp; Kavya Annam</strong><a href="https://github.com/kavyaannam/supplychain-ai-freshretail">View source on GitHub ↗</a></nav>
+<nav aria-label="Project"><strong>SupplyChain AI</strong><a href="https://github.com/kavyaannam/supplychain-ai-freshretail">View source on GitHub ↗</a></nav>
 <main>
 <header>
 <small>FreshRetailNet-50K · 18 cities · 97 days</small>
-<h1>Where should retail teams investigate stockouts first?</h1>
-<p>City 3 had the highest daytime stockout rate at 22.57%. City 0 had the most stockout hours at 7,680,632. I built a PySpark pipeline and a Databricks Genie Agent to help analysts compare these measures and investigate recurring shortages.</p>
+<h1>Retail demand and stockout analytics</h1>
+<p>SupplyChain AI turns 116.4 million hourly observations into demand forecasts and stockout alerts for 898 stores. The PySpark pipeline pairs each sales reading with its stock status so analysts can tell when low sales coincide with an empty shelf.</p>
+<p>Analysts can explore trends in a dashboard or ask the Databricks Genie Agent questions in plain English. The companion app checks each answer against reference SQL.</p>
 <a class="cta" href="genie_trials.html">Explore 16 Genie trials and SQL →</a>
 <dl>
 <div><dt>Store-product-days</dt><dd>4.85M</dd></div>
@@ -59,10 +60,16 @@ footer{font-size:14px;border-top:1px solid #c5d3dc}
 <p>A weekly PySpark job merges corrections into Delta Lake and updates feature windows. Unity Catalog views supply the dashboard and the Genie analyst. An on-demand export reconciles 1,746 city-day rows with Snowflake.</p>
 <a href="architecture.svg"><img src="architecture.svg" width="1240" height="890" alt="FreshRetailNet through Bronze, Silver and Gold to Genie, the dashboard, the guarded FastAPI application and Snowflake. Open the full diagram."></a>
 <p><a href="architecture.svg">Open full diagram</a> · <a href="architecture.png" download>Download PNG</a> · <a href="https://github.com/kavyaannam/supplychain-ai-freshretail/blob/main/docs/operations.md">Read the ETL runbook</a></p>
+<h3>Architecture guardrails</h3>
+<p><strong>Data quality.</strong> The pipeline checks keys, hourly pairs and stockout flags. Invalid rows go to quarantine. Revision checks prevent a conflicting file from replacing an interrupted batch during recovery.</p>
+<p><strong>Publication.</strong> The Snowflake export checks that the pipeline completed successfully and that city-day totals agree. Failed transactions roll back.</p>
+<p><strong>Genie answers.</strong> The FastAPI app blocks unsupported prompts and stale or failed pipeline runs. After Genie executes SQL in Databricks, the app checks the source, columns and ordered values against a reference query. The native dashboard chat relies on Databricks permissions.</p>
+<div class="result"><small>Guardrail in action</small><p>During testing, Genie returned two forecast error measures when the app requested one. The app withheld the answer. A more specific prompt returned the requested measure and passed verification.</p></div>
 </section>
 <section>
 <small>03 &nbsp; / &nbsp; Analysis</small>
 <h2>Compare stockout hours and rates</h2>
+<p>City 3 had the highest daytime stockout rate at 22.57%. City 0 had the most flagged store-product hours at 7,680,632. A rate helps compare cities of different sizes, while a count shows the total time products were unavailable across stores.</p>
 <p>The daytime rate divides flagged hours by observed store-product hours from 06:00 through 21:59. Sales are normalized. This historical snapshot cannot establish how much demand went unmet.</p>
 <a href="fresh.png"><img src="fresh.png" loading="lazy" alt="Dashboard snapshot from the original FreshRetailNet release showing stockout comparisons across cities"></a>
 </section>

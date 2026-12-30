@@ -96,10 +96,10 @@
 <text x="862" y="670" class="body">1,746 rows in a secure view</text>
 <path class="service" d="M620 693V731"/>
 <rect x="36" y="735" width="1168" height="121" rx="14" fill="#e2f3ee" stroke="#abd7c9"/>
-<text x="58" y="769" class="label teal">FASTAPI   /   VERIFIED ANSWERS</text>
+<text x="58" y="769" class="label teal">FASTAPI   /   GENIE GUARDRAILS</text>
 <text x="1182" y="769" class="meta" text-anchor="end">Local demo uses synthetic data by default</text>
 <g font-size="19" font-weight="600">
- <text x="58" y="820">Question list</text>
+ <text x="58" y="820">Allowlist</text>
  <text x="290" y="820">Pipeline health</text>
  <text x="551" y="820">Compare with SQL</text>
  <text x="848" y="820">Answer + KPI citation</text>

@@ -1,7 +1,8 @@
-# SupplyChain AI | Fresh retail demand and stockouts
-**Kavya Annam** · PySpark · Delta Lake · Unity Catalog · Snowflake · Databricks Genie
+# SupplyChain AI | Retail demand and stockout analytics
 
-**Where should replenishment teams investigate first?** City 3 had the highest daytime stockout rate (22.57%). City 0 had the largest total exposure (7,680,632 store-product hours). I built a retail data pipeline and a Databricks Genie Agent to help analysts compare those measures, investigate recurring shortages and check the evidence behind each answer.
+SupplyChain AI turns 116.4 million hourly sales and stock availability observations into demand forecasts and stockout alerts for 898 stores. The PySpark pipeline pairs each sales reading with its stock status so analysts can tell when low sales coincide with an empty shelf.
+
+The architecture uses three Delta Lake layers to separate source records, validated observations and business metrics. Analysts can explore those metrics in a dashboard or ask the Databricks Genie Agent questions in plain English. The companion app checks pipeline health and verifies answers against reference SQL before displaying them.
 
 [Portfolio report](https://kavyaannam.github.io/supplychain-ai-freshretail/) · [16 Genie trials with SQL](https://kavyaannam.github.io/supplychain-ai-freshretail/genie_trials.html)
 
@@ -31,6 +32,20 @@ The dataset measures observed sales and stock availability. It cannot establish 
 
 [Architecture guide](docs/architecture.md) · [Data model](docs/model.md) · [Weekly ETL](docs/operations.md) · [Testing strategy](docs/testing.md)
 
+### Architecture guardrails
+
+| Stage | What the system checks | What happens on failure |
+|---|---|---|
+| Bronze to Silver | Schema, unique keys, 24 hourly pairs and valid stockout flags | Invalid rows go to quarantine. The batch stops before the success checkpoint advances |
+| Incremental updates | Revision sequence, file checksum and reconciliation | The job rejects conflicting retries. Replaying the original file recovers interrupted updates |
+| Gold to Snowflake | Successful run, stable revision and matching city-day totals | The export stops on a mismatch. A failed transaction rolls back |
+| FastAPI to Genie | Approved questions and follow-ups, data quality and pipeline status | The app blocks unsupported prompts, failed or active runs and checks older than eight days |
+| Genie to analyst | Approved source, expected columns, ordered values and an unchanged checkpoint | The app withholds mismatches. Verified answers include a KPI citation |
+
+**A failure caught during testing.** Genie returned two forecast error measures when the application requested one. The app withheld the result. After the prompt specified the single measure, the verified response matched the reference SQL.
+
+The native dashboard chat relies on Databricks permissions. FastAPI applies the additional question and answer checks only to its own requests. Genie executes SQL in Databricks before the app verifies the result. [Access controls and remaining permission tests](docs/genie.md#guardrails-and-access)
+
 ## Databricks AI/BI Genie Agent
 
 **Example from the live trials** · In June 2024, which cities had the largest increase in daytime stockout rate on weekends compared with weekdays?
@@ -45,7 +60,7 @@ Genie calculated a separate weighted rate for each period using total flagged ho
 
 **Multi-turn example.** When asked for total daytime stockout hours, the guarded agent returned **15,325,567**. The follow-up “And for evaluation?” narrowed the same measure to the final seven days and returned **1,014,031**.
 
-**Application guardrails.** Pipeline Monitoring blocks stale or failed runs. Data Quality checks the revision, counts and rejected records. The application restricts questions, checks returned columns and values, and withholds mismatches. The RAG Knowledge agent supplies reviewed KPI definitions. These additional checks apply to the FastAPI path. The native dashboard chat has separate Unity Catalog access controls.
+**Agent integration.** Pipeline Monitoring and Data Quality check the latest ETL event. The RAG Knowledge agent retrieves reviewed KPI definitions for citations.
 
 **[Retail Operations Analyst](docs/genie.md)** connects Databricks AI/BI Genie to three documented Unity Catalog views. The native evaluation graded 32 of 32 curated questions correct. All generated and reference queries executed successfully. Four verified application turns had a median elapsed time of 12.97 seconds. See [benchmark SQL and agent configuration](cloud/retail_genie.json) and [measured results](docs/genie_results.json).
 

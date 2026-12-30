@@ -6,6 +6,15 @@
 
 The source release contains 50,000 store–SKU pairs across 97 days. The weekly job reads any new revision and checks pipeline health. Snowflake refreshes through a separate authenticated export. The application uses synthetic data by default and supports an authenticated reader for live queries.
 
+## Architecture guardrails
+
+1. **Intake and recovery.** The [weekly ETL job](operations.md) checks the schema, business keys and paired arrays. A rejected batch leaves the success checkpoint unchanged. After an interrupted MERGE, a file digest binds recovery to the same revision. Individual Delta tables commit separately, so downstream readers must wait for a successful run.
+2. **Warehouse publication.** The [Snowflake publisher](../cloud/load_fresh.py) checks the revision before and after extraction, reconciles city-day totals and uses a transaction for publication. A failed transaction leaves the previous snapshot in place.
+3. **Query access.** The Genie configuration exposes three documented analytical views. The application reads a separate status view. The [reader template](../cloud/genie_reader.sql) requires administrator review and a dedicated identity test, including inherited permissions. The native dashboard does not use the application’s prompt restrictions.
+4. **Answer verification.** The [FastAPI adapter](../genie_service.py) accepts supported questions and follow-ups, checks the ETL event before and after the turn, and compares Genie’s source, columns and ordered values with reference SQL. A mismatch or changed checkpoint blocks the answer. A match includes a reviewed KPI citation. Result verification occurs after execution and cannot prevent an unauthorized read by an overprivileged identity.
+
+See the [guardrail tests](../test_genie.py) and [recorded failure and retest](genie.md#what-was-verified).
+
 <details>
 <summary>View the detailed data flow, including the initial release and offline snapshot</summary>
 
