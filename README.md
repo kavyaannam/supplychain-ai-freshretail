@@ -129,8 +129,4 @@ On Linux use `source .venv/bin/activate`. Visit [the control tower](http://127.0
 - [Specialists and controls](docs/agents.md) cover agents.py, retrieval.py, knowledge and advisor.py.
 - [API](docs/api.md) describes app.py and index.html. [Power BI](docs/powerbi.md) covers the proposed semantic model.
 - [Testing](docs/testing.md), [evaluation](docs/evaluation.md) and [deployment](docs/deployment.md) explain gold.psv, evaluate.py, GitHub Actions, Docker and monitor.py.
-- [Implementation plan](PLAN.md) covers the deployment status and remaining work.
-
-### Remaining work
-
-Validate restricted reader permissions and actual failure email delivery. Have an independent reviewer label a new set of Genie questions. Snowflake v2 refreshes through an authenticated export. The offline screenshot reflects the original release.
+- [Implementation plan](PLAN.md) covers deployment status.
