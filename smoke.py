@@ -34,7 +34,6 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
         p.locator("strong").filter(has_text="235").wait_for()
         p.get_by_text("Investigate product",exact=False).first.click()
         p.get_by_text("Approve",exact=True).wait_for()
-        p.screenshot(path="docs/copilot.png",full_page=True)
         p.get_by_text("Reject",exact=True).click()
         p.get_by_text("rejected",exact=False).first.wait_for()
         p.get_by_text("Data observatory",exact=True).click()

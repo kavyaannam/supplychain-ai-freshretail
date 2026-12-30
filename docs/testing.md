@@ -52,7 +52,7 @@ Install the optional dependencies with `python -m pip install -c requirements.tx
 
 ## Synthetic local demo
 
-After README setup run `python -m pip check`, `python -m pytest -q` and `python evaluate.py`. The tests use temporary fixtures. Never run tests with billing enabled. Browser checks require Edge and `python -m pip install playwright==1.66.1`. Run `python smoke.py` on an unused port 8764 with the default fixture and development settings. It replaces the two screenshots. Never regenerate public screenshots with private data.
+Follow the [local demo setup](local-demo.md#run-from-the-repository-root), then run `python -m pip check`, `python -m pytest -q` and `python evaluate.py`. The tests use temporary fixtures. Never run tests with billing enabled. Browser checks require Edge and `python -m pip install playwright==1.66.1`. Run `python smoke.py` on an unused port 8764 with the default fixture and development settings. It updates only the synthetic control tower screenshot. Never regenerate public screenshots with private data.
 
 Expected outcomes include four accepted rows after repeated ingestion, quarantine count two, failed schema drift, denied SQL mutation, blocked unauthenticated history when configured, conflict on double approval, changed and deleted procedure handling and rejection of an inappropriate simulated model selection. The Edge script verifies filter totals, investigation, decision, all tabs and 390px page width. Run `python monitor.py` against the separate running demo on port 8000.
 
